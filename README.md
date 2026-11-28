@@ -2,7 +2,7 @@
 
 An iOS-first personal operating system: separate but connected modules for **Food**, **Gym**, **Breakdance**, **Daily Learning**, **Tasks** and **Goals & Progress**.
 
-> **Status:** Phase 1 (Gym Logger v1) built and in testing. An installable, offline-first PWA for the iPhone Home Screen and Windows.
+> **Status:** Gym Logger v1 and Food (meal prep) v1 built and in testing. An installable, offline-first PWA for the iPhone Home Screen and Windows.
 
 ## For developers: start here
 
@@ -18,13 +18,13 @@ npm run check    # typecheck + lint + tests + build (what CI runs)
 
 ```mermaid
 flowchart LR
-    app["src/app<br/>router + tab bar"] --> features["src/features<br/>gym, settings…"]
+    app["src/app<br/>router + tab bar"] --> features["src/features<br/>gym, food, settings…"]
     features --> ui["src/ui<br/>dark theme + components"]
     features --> core["src/core<br/>database, settings, activity log"]
     core --> idb[("IndexedDB<br/>on the device")]
 ```
 
-Each code area has its own README: [`src/core`](src/core/README.md) · [`src/ui`](src/ui/README.md) · [`src/features/gym`](src/features/gym/README.md).
+Each code area has its own README: [`src/core`](src/core/README.md) · [`src/ui`](src/ui/README.md) · [`src/features/gym`](src/features/gym/README.md) · [`src/features/food`](src/features/food/README.md).
 
 ## Stack
 

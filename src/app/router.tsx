@@ -1,4 +1,5 @@
 import { createBrowserRouter, Navigate } from 'react-router';
+import { foodRoutes } from '@/features/food';
 import { gymRoutes } from '@/features/gym';
 import { SettingsScreen } from '@/features/settings';
 import { RouteError } from './RouteError';
@@ -12,6 +13,7 @@ export const router = createBrowserRouter([
     children: [
       { index: true, element: <Navigate to="/gym" replace /> },
       gymRoutes,
+      foodRoutes,
       { path: 'settings', element: <SettingsScreen /> },
       { path: '*', element: <Navigate to="/gym" replace /> },
     ],

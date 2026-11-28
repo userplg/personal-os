@@ -1,8 +1,10 @@
 export { Button } from './Button';
 export { EmptyState } from './EmptyState';
-export { SearchField, SelectRow, TextFieldRow } from './Fields';
+export { SearchField, SelectRow, TextAreaField, TextFieldRow } from './Fields';
 export { GlobalStyle } from './GlobalStyle';
 export {
+  BasketIcon,
+  BookIcon,
   CalendarIcon,
   CheckIcon,
   ChevronLeftIcon,
@@ -15,11 +17,14 @@ export {
   FlameIcon,
   GearIcon,
   InfoIcon,
+  MinusIcon,
   MoreIcon,
   PlusIcon,
   ScaleIcon,
   SearchIcon,
   TrophyIcon,
+  UtensilsIcon,
+  XIcon,
 } from './icons';
 export { IconBadge } from './IconBadge';
 export { ListRow, ListSection } from './List';
@@ -27,6 +32,7 @@ export { NavButton, Screen } from './Screen';
 export { SegmentedControl } from './SegmentedControl';
 export type { SegmentOption } from './SegmentedControl';
 export { StatGrid } from './StatGrid';
+export { Stepper } from './Stepper';
 export type { Stat } from './StatGrid';
 export { TabBar } from './TabBar';
 export type { TabItem } from './TabBar';

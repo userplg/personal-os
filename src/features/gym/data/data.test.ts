@@ -69,7 +69,7 @@ async function logWorkout(
 }
 
 describe('database upgrade', () => {
-  it('upgrades a v1 database to v2 without losing data', async () => {
+  it('upgrades a v1 database to the current version without losing data', async () => {
     const name = `upgrade-${newId()}`;
     const v1 = new Dexie(name);
     v1.version(1).stores({
@@ -81,7 +81,7 @@ describe('database upgrade', () => {
 
     const upgraded = new PersonalOsDb(name);
     await upgraded.open();
-    expect(upgraded.verno).toBe(2);
+    expect(upgraded.verno).toBe(3);
     expect(await upgraded.settings.get('weightUnit')).toMatchObject({ value: 'lb' });
     expect(await upgraded.exercises.count()).toBe(0);
     await upgraded.delete();

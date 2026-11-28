@@ -18,13 +18,14 @@
 8. [The data model](#8-the-data-model)
 9. [Types and how they relate](#9-types-and-how-they-relate)
 10. [The gym module, file by file](#10-the-gym-module-file-by-file)
-11. [Routing](#11-routing)
-12. [Styling and the design system](#12-styling-and-the-design-system)
-13. [Cross-module connection: the activity log](#13-cross-module-connection-the-activity-log)
-14. [Testing](#14-testing)
-15. [Conventions cheat sheet](#15-conventions-cheat-sheet)
-16. [Glossary](#16-glossary)
-17. [Troubleshooting](#17-troubleshooting)
+11. [The food module](#11-the-food-module)
+12. [Routing](#12-routing)
+13. [Styling and the design system](#13-styling-and-the-design-system)
+14. [Cross-module connection: the activity log](#14-cross-module-connection-the-activity-log)
+15. [Testing](#15-testing)
+16. [Conventions cheat sheet](#16-conventions-cheat-sheet)
+17. [Glossary](#17-glossary)
+18. [Troubleshooting](#18-troubleshooting)
 
 ---
 
@@ -32,8 +33,8 @@
 
 **Personal OS** is a personal life-organiser for one person, built as a **Progressive Web App (PWA)**: a website that installs to the iPhone Home Screen (and as a desktop app on Windows) and works **fully offline**.
 
-- **Built today:** the app shell, Settings and the **Gym** module (workout logging, history, personal records).
-- **Planned:** Tasks, Food, Goals & Progress, Breakdance, Daily Learning (see [roadmap](04-roadmap.md)).
+- **Built today:** the app shell, Settings, the **Gym** module (workout logging, history, personal records) and **Food** v1 (recipes, weekly meal plan, shopping list).
+- **Planned:** Tasks, Goals & Progress, Breakdance, Daily Learning, and more Food features (see [roadmap](04-roadmap.md)).
 
 **Local-first** is the key idea: all data lives in the browser's database on the device (IndexedDB). There is no server yet, so there are no API calls to wait for.
 
@@ -94,6 +95,7 @@ PersonalOS/
 │  │  │  ├─ data/                database reads/writes + React hooks
 │  │  │  ├─ domain/              pure logic: 1RM, volume, PRs, parsing
 │  │  │  └─ hooks/               UI hooks (clock, rest timer)
+│  │  ├─ food/                 recipes, weekly meal plan, shopping list (same layout as gym)
 │  │  └─ settings/
 │  ├─ core/                  SHARED SERVICES — no UI, used by every feature
 │  │  ├─ db/                   the Dexie database + record types
@@ -108,7 +110,7 @@ PersonalOS/
 └─ .github/workflows/ci.yml  CI
 ```
 
-Each of `src/core`, `src/ui` and `src/features/gym` has its own short `README.md`.
+Each of `src/core`, `src/ui`, `src/features/gym` and `src/features/food` has its own short `README.md`.
 
 ## 5. The four layers and their rules
 
@@ -117,14 +119,16 @@ flowchart TB
     app["<b>app/</b><br/>router, tab bar, update banner"]
     gym["<b>features/gym</b>"]
     settings["<b>features/settings</b>"]
-    future["features/tasks, food…<br/>(future)"]
+    food["<b>features/food</b>"]
+    future["features/tasks, goals…<br/>(future)"]
     ui["<b>ui/</b><br/>theme, Screen, ListRow, Button…"]
     core["<b>core/</b><br/>db, settings, activity, export, lib"]
     dexie[("Dexie → IndexedDB")]
 
-    app --> gym & settings & future
+    app --> gym & food & settings & future
     gym --> ui & core
     settings --> ui & core
+    food --> ui & core
     future --> ui & core
     core --> dexie
 
@@ -335,14 +339,74 @@ erDiagram
     }
 ```
 
+**Food tables** (version 3):
+
+```mermaid
+erDiagram
+    RECIPES ||--o{ RECIPE_INGREDIENTS : lists
+    INGREDIENTS ||--o{ RECIPE_INGREDIENTS : "is used in"
+    RECIPES ||--o{ MEAL_PLAN_ENTRIES : "is planned as"
+    INGREDIENTS ||--o{ SHOPPING_CHECKS : "ticked as itemKey"
+
+    RECIPES {
+        string id PK
+        string title
+        string course "main, dessert"
+        number servings "amounts are for this many"
+        number prepMinutes
+        number cookMinutes
+        json steps "one string per step"
+        number archivedAt "null if in the book"
+    }
+    INGREDIENTS {
+        string id PK
+        string name "Chicken breast"
+        string key "chicken breast (for duplicates)"
+        string aisle "guessed from the name"
+    }
+    RECIPE_INGREDIENTS {
+        string id PK
+        string recipeId FK
+        string ingredientId FK
+        number quantity "null = to taste"
+        string unit "g kg ml l tsp tbsp pcs"
+        string note "diced"
+        number position
+    }
+    MEAL_PLAN_ENTRIES {
+        string id PK
+        string localDate "YYYY-MM-DD"
+        string slot "lunch, dinner"
+        string course "main, dessert"
+        string recipeId FK "or null for free text"
+        string title "free text, e.g. Eating out"
+        number servings
+    }
+    SHOPPING_ITEMS {
+        string id PK
+        string weekStart "YYYY-MM-DD"
+        string name "added by hand"
+        number checkedAt
+    }
+    SHOPPING_CHECKS {
+        string id PK "weekStart:itemKey"
+        string weekStart
+        string itemKey "ingredient id"
+        number checkedAt
+    }
+```
+
+The shopping list itself is **not a table**: it is calculated from `MEAL_PLAN_ENTRIES` → `RECIPES` → `RECIPE_INGREDIENTS` every time (see [§11](#11-the-food-module)).
+
 Every record except `SETTINGS` also has `createdAt`, `updatedAt` and `deletedAt` (see `BaseRecord` below). **Nothing is ever hard-deleted**: deleting sets `deletedAt`, and every query filters on `deletedAt === null`. This keeps future sync simple.
 
 **Schema versions** live in [`src/core/db/db.ts`](../src/core/db/db.ts):
 
-| Version | Added                                               |
-| ------- | --------------------------------------------------- |
-| 1       | `settings`, `activityLog`                           |
-| 2       | `exercises`, `workouts`, `workoutExercises`, `sets` |
+| Version | Added                                                                                               |
+| ------- | --------------------------------------------------------------------------------------------------- |
+| 1       | `settings`, `activityLog`                                                                           |
+| 2       | `exercises`, `workouts`, `workoutExercises`, `sets`                                                 |
+| 3       | `recipes`, `ingredients`, `recipeIngredients`, `mealPlanEntries`, `shoppingItems`, `shoppingChecks` |
 
 Full rationale and planned tables for other modules: [03-database-design.md](03-database-design.md).
 
@@ -512,12 +576,92 @@ flowchart TD
 | Muscle / equipment display names        | `features/gym/labels.ts`                                            |
 | Gym routes                              | `features/gym/index.tsx`                                            |
 
-## 11. Routing
+## 11. The food module
+
+Recipes, a weekly meal plan and a shopping list worked out from the plan. Module README: [`src/features/food`](../src/features/food/README.md).
+
+### Which component renders which
+
+```mermaid
+flowchart TD
+    FH["FoodHomeScreen<br/>/food"] --> WS["WeekSwitcher"]
+    FH --> DC["DayCard ×7<br/>lunch/dinner × main/dessert cells"]
+    MP["MealPickerScreen<br/>/food/plan"] --> CH["DayChips"]
+    MP --> ST["Stepper (servings)"]
+    SL["ShoppingListScreen<br/>/food/shopping"] --> CR["CheckRow ×N"]
+    RL["RecipeLibraryScreen<br/>/food/recipes"]
+    RD["RecipeDetailScreen<br/>/food/recipes/:id"] --> ST2["Stepper (scale servings)"]
+    RF["RecipeFormScreen<br/>…/new, …/:id/edit"] --> IE["IngredientEditor"]
+
+    DC -- "tap a cell" --> MP
+    FH -- "shopping card" --> SL
+    FH -- "recipe book" --> RL
+    MP -- "New recipe" --> RF
+
+    classDef screen fill:#2a2a3a,stroke:#6fe0a0,color:#fff
+    classDef comp fill:#1c1c25,stroke:#555,color:#ddd
+    class FH,MP,SL,RL,RD,RF screen
+    class WS,DC,CH,ST,CR,ST2,IE comp
+```
+
+The week being viewed lives in the URL (`?week=YYYY-MM-DD`, read by `useSelectedWeek`), so moving between food screens and pressing Back keeps the same week.
+
+### How the shopping list is worked out
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant S as ShoppingListScreen
+    participant H as useShoppingList(week)
+    participant L as loadShoppingList()
+    participant P as loadWeekPlan()
+    participant D as Dexie
+    participant B as domain buildShoppingList()
+
+    S->>H: render
+    H->>L: live query
+    L->>P: meals planned in the 7 days
+    P->>D: mealPlanEntries between weekStart and +6
+    P->>D: recipes for those entries
+    L->>D: recipeIngredients + ingredients of those recipes
+    L->>L: scale each amount: quantity × planned servings ÷ recipe servings
+    L->>B: PlannedIngredient[] (free-text meals add nothing)
+    B->>B: one line per ingredient, add up per unit family, group by aisle
+    B-->>L: sections
+    L->>D: shoppingChecks + shoppingItems for this week
+    L-->>H: sections with ticks + hand-added items + counts
+    Note over D,H: Any change to the plan, a recipe or a tick re-runs this automatically
+```
+
+### Which data each screen uses
+
+| Screen                | Reads (hooks)                                  | Writes (data functions)                                                                                   |
+| --------------------- | ---------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `FoodHomeScreen`      | `useWeekPlan`, `useShoppingList`, `useRecipes` | —                                                                                                         |
+| `MealPickerScreen`    | `useWeekPlan`, `useRecipes`                    | `planMeal`, `clearMeal`                                                                                   |
+| `ShoppingListScreen`  | `useShoppingList`                              | `toggleShoppingLine`, `addShoppingItem`, `toggleShoppingItem`, `deleteShoppingItem`, `resetShoppingTicks` |
+| `RecipeLibraryScreen` | `useRecipes`                                   | —                                                                                                         |
+| `RecipeDetailScreen`  | `useRecipeDetail`                              | `archiveRecipe`                                                                                           |
+| `RecipeFormScreen`    | `useRecipeDetail`, `useIngredientNames`        | `createRecipe`, `updateRecipe` (which call `findOrCreateIngredient`)                                      |
+
+### Where to find things
+
+| I want to change…                                      | Look in                                                                                    |
+| ------------------------------------------------------ | ------------------------------------------------------------------------------------------ |
+| Which supermarket section an ingredient goes in        | `features/food/domain/aisles.ts` → `RULES`                                                 |
+| How amounts are added up or shown ("1.1 kg", "2 tbsp") | `features/food/domain/units.ts`                                                            |
+| How the list combines ingredients                      | `features/food/domain/shopping.ts`                                                         |
+| Meal slots or courses                                  | `MEAL_SLOTS` / `COURSES` in `core/db/foodTypes.ts` (+ labels in `features/food/labels.ts`) |
+| Units offered in the recipe form                       | `UNITS` in `core/db/foodTypes.ts` and `UNIT_OPTIONS` in `features/food/labels.ts`          |
+| Food accent colours                                    | `food`, `foodSoft`, `gradients.food` in `ui/theme.ts`                                      |
+
+## 12. Routing
 
 ```mermaid
 flowchart LR
     root["/ (TabLayout + tab bar)"] --> idx["/ → redirect to /gym"]
     root --> gym["/gym (GymLayout)"]
+    root --> food["/food"]
     root --> set["/settings"]
     root --> any["* → redirect to /gym"]
 
@@ -530,12 +674,19 @@ flowchart LR
     gym --> g6["/gym/exercises/new<br/>ExerciseFormScreen"]
     gym --> g7["/gym/exercises/:exerciseId<br/>ExerciseDetailScreen"]
     gym --> g8["…/:exerciseId/edit<br/>ExerciseFormScreen"]
+
+    food --> f0["/food<br/>FoodHomeScreen"]
+    food --> f1["/food/plan?week&date&slot&course<br/>MealPickerScreen"]
+    food --> f2["/food/shopping?week<br/>ShoppingListScreen"]
+    food --> f3["/food/recipes<br/>RecipeLibraryScreen"]
+    food --> f4["/food/recipes/new · /:recipeId/edit<br/>RecipeFormScreen"]
+    food --> f5["/food/recipes/:recipeId<br/>RecipeDetailScreen"]
 ```
 
-- The app-level router is [`src/app/router.tsx`](../src/app/router.tsx). Each feature exports its own route object (`gymRoutes`) from its `index.tsx`, and the app mounts it.
+- The app-level router is [`src/app/router.tsx`](../src/app/router.tsx). Each feature exports its own route object (`gymRoutes`, `foodRoutes`) from its `index.tsx`, and the app mounts it.
 - Screens guard themselves: e.g. `WorkoutLogScreen` redirects to the summary if the workout is already finished, and to `/gym` if it doesn't exist.
 
-## 12. Styling and the design system
+## 13. Styling and the design system
 
 ```mermaid
 flowchart LR
@@ -570,7 +721,7 @@ flowchart LR
 - **Exported styled pieces go in a `.ts` / `.styles.ts` file** (e.g. `IconBadge.ts`, `shared.styles.ts`). `.tsx` files export only React components, or React Fast Refresh (instant reload) stops working.
 - **iOS details:** respect the safe areas (`theme.layout.safeTop` etc.), keep inputs at 16px or more (otherwise iOS zooms in), and use `bottomInset` so content isn't hidden behind the floating tab bar.
 
-## 13. Cross-module connection: the activity log
+## 14. Cross-module connection: the activity log
 
 Modules never read each other's tables. When something worth remembering happens, a module **records an activity**. Future modules (Goals, Home) read the log.
 
@@ -589,15 +740,15 @@ flowchart LR
 
 `kind` must be `snake_case` (validated). Use `value` for the headline number (e.g. volume in kg) and `metadata` for extra detail.
 
-## 14. Testing
+## 15. Testing
 
-| What                                         | Where                                                 | How                                                                                  |
-| -------------------------------------------- | ----------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| Pure logic (dates, units, 1RM, PRs, parsing) | `*.test.ts` next to the code                          | Plain Vitest, no setup                                                               |
-| Data functions and queries                   | `features/gym/data/data.test.ts`, `core/core.test.ts` | Real Dexie on `fake-indexeddb`; each test gets a fresh database via `createTestDb()` |
-| Database upgrades                            | `data.test.ts` → "database upgrade"                   | Create an old-version database, open it with the current schema, check data survived |
-| Components                                   | `ui/SegmentedControl.test.tsx`                        | Testing Library + `renderWithTheme()`                                                |
-| Whole app                                    | Manual, in the browser at phone size                  | Checklist in [deployment.md](deployment.md)                                          |
+| What                                         | Where                                               | How                                                                                  |
+| -------------------------------------------- | --------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| Pure logic (dates, units, 1RM, PRs, parsing) | `*.test.ts` next to the code                        | Plain Vitest, no setup                                                               |
+| Data functions and queries                   | `features/*/data/data.test.ts`, `core/core.test.ts` | Real Dexie on `fake-indexeddb`; each test gets a fresh database via `createTestDb()` |
+| Database upgrades                            | `data.test.ts` → "database upgrade"                 | Create an old-version database, open it with the current schema, check data survived |
+| Components                                   | `ui/SegmentedControl.test.tsx`                      | Testing Library + `renderWithTheme()`                                                |
+| Whole app                                    | Manual, in the browser at phone size                | Checklist in [deployment.md](deployment.md)                                          |
 
 ```powershell
 npm run test         # once
@@ -606,7 +757,7 @@ npm run test:watch   # re-runs on save
 
 Rule of thumb: **new logic → a domain test; new data function → a data test; new schema version → an upgrade test.**
 
-## 15. Conventions cheat sheet
+## 16. Conventions cheat sheet
 
 | Topic              | Convention                                                                                         |
 | ------------------ | -------------------------------------------------------------------------------------------------- |
@@ -624,7 +775,7 @@ Rule of thumb: **new logic → a domain test; new data function → a data test;
 | Imports            | Use the `@/` alias for `src/`; relative imports only within a feature                              |
 | Formatting         | Prettier (`npm run format`), single quotes, 100-char lines                                         |
 
-## 16. Glossary
+## 17. Glossary
 
 | Term                      | Meaning                                                                          |
 | ------------------------- | -------------------------------------------------------------------------------- |
@@ -642,7 +793,7 @@ Rule of thumb: **new logic → a domain test; new data function → a data test;
 | **Activity log**          | Shared table of events that connects modules                                     |
 | **Transient prop**        | A styled-components prop starting with `$`, used for styling only                |
 
-## 17. Troubleshooting
+## 18. Troubleshooting
 
 | Problem                                                                  | Fix                                                                                                                                                                                             |
 | ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

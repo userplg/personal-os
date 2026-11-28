@@ -13,3 +13,16 @@ export type {
   WorkoutSetRecord,
 } from './gymTypes';
 export { EQUIPMENT, MUSCLE_GROUPS, SET_TYPES, TRACKING_TYPES } from './gymTypes';
+export type {
+  Aisle,
+  Course,
+  IngredientRecord,
+  MealPlanEntryRecord,
+  MealSlot,
+  RecipeIngredientRecord,
+  RecipeRecord,
+  ShoppingCheckRecord,
+  ShoppingItemRecord,
+  Unit,
+} from './foodTypes';
+export { AISLES, COURSES, MEAL_SLOTS, UNITS } from './foodTypes';

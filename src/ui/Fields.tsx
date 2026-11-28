@@ -1,4 +1,9 @@
-import type { InputHTMLAttributes, ReactNode, SelectHTMLAttributes } from 'react';
+import type {
+  InputHTMLAttributes,
+  ReactNode,
+  SelectHTMLAttributes,
+  TextareaHTMLAttributes,
+} from 'react';
 import styled, { css } from 'styled-components';
 import { ChevronRightIcon, SearchIcon } from './icons';
 
@@ -35,6 +40,25 @@ export function SelectRow({ label, id, children, ...props }: SelectRowProps) {
         <ChevronRightIcon size={14} />
       </SelectChevron>
     </FieldRow>
+  );
+}
+
+interface TextAreaFieldProps extends TextareaHTMLAttributes<HTMLTextAreaElement> {
+  label: string;
+  hint?: string;
+}
+
+/** A labelled multi-line text box inside a list section (method, notes). */
+export function TextAreaField({ label, hint, id, ...props }: TextAreaFieldProps) {
+  const areaId = id ?? `area-${label.toLowerCase().replace(/\W+/g, '-')}`;
+  return (
+    <AreaWrapper>
+      <AreaLabel htmlFor={areaId}>
+        {label}
+        {hint && <span>{hint}</span>}
+      </AreaLabel>
+      <TextArea id={areaId} rows={4} {...props} />
+    </AreaWrapper>
   );
 }
 
@@ -163,6 +187,52 @@ const SearchInput = styled.input`
 
     &::-webkit-search-cancel-button {
       -webkit-appearance: none;
+    }
+  `}
+`;
+
+const AreaWrapper = styled.div`
+  ${({ theme }) => css`
+    display: flex;
+    flex-direction: column;
+    gap: ${theme.space[2]};
+    padding: ${theme.space[3]} ${theme.space[4]};
+  `}
+`;
+
+const AreaLabel = styled.label`
+  ${({ theme }) => css`
+    display: flex;
+    justify-content: space-between;
+    gap: ${theme.space[2]};
+    font-weight: 500;
+
+    span {
+      font-size: ${theme.font.footnote};
+      font-weight: 400;
+      color: ${theme.colors.textTertiary};
+    }
+  `}
+`;
+
+const TextArea = styled.textarea`
+  ${({ theme }) => css`
+    width: 100%;
+    min-height: 96px;
+    padding: ${theme.space[3]};
+    border: 0;
+    border-radius: ${theme.radii.md};
+    background: ${theme.colors.fill};
+    line-height: 1.45;
+    resize: vertical;
+    outline: none;
+
+    &:focus {
+      box-shadow: inset 0 0 0 2px ${theme.colors.accent};
+    }
+
+    &::placeholder {
+      color: ${theme.colors.textTertiary};
     }
   `}
 `;

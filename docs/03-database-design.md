@@ -141,7 +141,20 @@ habit_logs ( id, habit_id, local_date TEXT, value REAL, note, ... )  -- UNIQUE(h
 
 Recurrence model: completing a recurring task creates the next occurrence (simple, predictable, sync-friendly), rather than materialising infinite instances.
 
-## 5. Food (sketch)
+## 5. Food (built: Dexie schema v3; the sketch below is the longer-term design)
+
+> **As built (v1):** six tables.
+>
+> | Table               | Key fields                                                                                       | Notes                                                                              |
+> | ------------------- | ------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------- |
+> | `recipes`           | title, course (`main`/`dessert`), servings, prepMinutes, cookMinutes, steps[], notes, archivedAt | Indexed by `title`                                                                 |
+> | `ingredients`       | name, key (normalised name), aisle                                                               | One record per distinct ingredient, shared by recipes; aisle guessed from the name |
+> | `recipeIngredients` | recipeId, ingredientId, quantity, unit (`g kg ml l tsp tbsp pcs`), note, position                | Replaced (old lines soft-deleted) when a recipe is edited                          |
+> | `mealPlanEntries`   | localDate, slot (`lunch`/`dinner`), course, recipeId or title, servings                          | One live entry per date + slot + course                                            |
+> | `shoppingItems`     | weekStart, name, checkedAt                                                                       | Items added to a week's list by hand                                               |
+> | `shoppingChecks`    | weekStart, itemKey (ingredient id), checkedAt                                                    | Deterministic id `weekStart:itemKey`; the list itself is computed, not stored      |
+>
+> Not built yet: prices, budgets, purchases, freezer inventory, tags, ratings, images.
 
 ```sql
 ingredients ( id, name, default_unit, aisle /* 'produce'|'dairy'|… */, typical_price_minor,
