@@ -109,6 +109,49 @@ export function FlameIcon(props: IconProps) {
   );
 }
 
+export function UtensilsIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path d="M7 3v8M4.5 3v5a2.5 2.5 0 0 0 5 0V3M7 11v10" />
+      <path d="M17.5 21V3c-2.2 1.2-3.5 3.6-3.5 6.5V13h3.5" />
+    </Svg>
+  );
+}
+
+export function BasketIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path d="M3 10h18l-1.6 8.5a2 2 0 0 1-2 1.5H6.6a2 2 0 0 1-2-1.5L3 10Z" />
+      <path d="m8 10 3-6M16 10l-3-6M9 14v2.5M15 14v2.5" />
+    </Svg>
+  );
+}
+
+export function BookIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5v-15Z" />
+      <path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3M9 7h6" />
+    </Svg>
+  );
+}
+
+export function MinusIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path d="M5 12h14" />
+    </Svg>
+  );
+}
+
+export function XIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path d="M6 6l12 12M18 6 6 18" />
+    </Svg>
+  );
+}
+
 export function ChevronLeftIcon(props: IconProps) {
   return (
     <Svg strokeWidth={2.5} {...props}>

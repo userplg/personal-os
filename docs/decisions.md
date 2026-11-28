@@ -2,28 +2,29 @@
 
 Lightweight architecture decision records. Status: `Proposed` → `Accepted` / `Rejected` / `Superseded by #n`.
 
-| #   | Decision                                                                                 | Status                                            | Date       |
-| --- | ---------------------------------------------------------------------------------------- | ------------------------------------------------- | ---------- |
-| 1   | React Native + Expo + TypeScript + Expo Router                                           | Superseded by #15                                 | 2026-11-28 |
-| 2   | Local-first: on-device database is the source of truth                                   | Accepted                                          | 2026-11-28 |
-| 3   | Drizzle ORM over expo-sqlite                                                             | Superseded by #16                                 | 2026-11-28 |
-| 4   | Local-only MVP; backend later                                                            | Accepted (backend = Cloudflare, see #17)          | 2026-11-28 |
-| 5   | Sync-ready records: UUIDv7 ids, timestamps, soft deletes                                 | Accepted                                          | 2026-11-28 |
-| 6   | Feature-module architecture with lint-enforced import boundaries                         | Accepted                                          | 2026-11-28 |
-| 7   | Cross-module integration through a shared activity log and per-module metric APIs        | Accepted                                          | 2026-11-28 |
-| 8   | Own design system with typed tokens; no UI kit                                           | Accepted (styling: see #19)                       | 2026-11-28 |
-| 9   | Zustand for UI state only                                                                | Amended: only if React state becomes insufficient | 2026-11-28 |
-| 10  | MVP = Foundations + Gym Logger v1                                                        | Accepted                                          | 2026-11-28 |
-| 11  | No paid Apple account: Expo Go / free provisioning                                       | Superseded by #15                                 | 2026-11-28 |
-| 12  | Public GitHub repository; no secrets or personal data committed                          | Accepted                                          | 2026-11-28 |
-| 13  | Sentry for crash reporting, PII scrubbed, DSN-gated                                      | Accepted                                          | 2026-11-28 |
-| 14  | AI learning content generated ahead of time into content packs                           | Proposed                                          | 2026-11-28 |
-| 15  | **PWA**: Vite + React + TypeScript, installed to the Home Screen; also usable on Windows | Accepted                                          | 2026-11-28 |
-| 16  | **Dexie (IndexedDB)** as the local database                                              | Accepted                                          | 2026-11-28 |
-| 17  | **Cloudflare** (Pages for hosting; Worker + D1 + Cron for push & sync, free tier)        | Accepted                                          | 2026-11-28 |
-| 18  | Sync moves to Phase 2 (right after the MVP), before reminders                            | Accepted                                          | 2026-11-28 |
-| 19  | **styled-components** with a typed theme (`src/ui/theme.ts`) instead of CSS Modules      | Accepted                                          | 2026-11-28 |
-| 20  | **Dark theme only**; light/dark setting removed                                          | Accepted                                          | 2026-11-28 |
+| #   | Decision                                                                                                              | Status                                            | Date       |
+| --- | --------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- | ---------- |
+| 1   | React Native + Expo + TypeScript + Expo Router                                                                        | Superseded by #15                                 | 2026-11-28 |
+| 2   | Local-first: on-device database is the source of truth                                                                | Accepted                                          | 2026-11-28 |
+| 3   | Drizzle ORM over expo-sqlite                                                                                          | Superseded by #16                                 | 2026-11-28 |
+| 4   | Local-only MVP; backend later                                                                                         | Accepted (backend = Cloudflare, see #17)          | 2026-11-28 |
+| 5   | Sync-ready records: UUIDv7 ids, timestamps, soft deletes                                                              | Accepted                                          | 2026-11-28 |
+| 6   | Feature-module architecture with lint-enforced import boundaries                                                      | Accepted                                          | 2026-11-28 |
+| 7   | Cross-module integration through a shared activity log and per-module metric APIs                                     | Accepted                                          | 2026-11-28 |
+| 8   | Own design system with typed tokens; no UI kit                                                                        | Accepted (styling: see #19)                       | 2026-11-28 |
+| 9   | Zustand for UI state only                                                                                             | Amended: only if React state becomes insufficient | 2026-11-28 |
+| 10  | MVP = Foundations + Gym Logger v1                                                                                     | Accepted                                          | 2026-11-28 |
+| 11  | No paid Apple account: Expo Go / free provisioning                                                                    | Superseded by #15                                 | 2026-11-28 |
+| 12  | Public GitHub repository; no secrets or personal data committed                                                       | Accepted                                          | 2026-11-28 |
+| 13  | Sentry for crash reporting, PII scrubbed, DSN-gated                                                                   | Accepted                                          | 2026-11-28 |
+| 14  | AI learning content generated ahead of time into content packs                                                        | Proposed                                          | 2026-11-28 |
+| 15  | **PWA**: Vite + React + TypeScript, installed to the Home Screen; also usable on Windows                              | Accepted                                          | 2026-11-28 |
+| 16  | **Dexie (IndexedDB)** as the local database                                                                           | Accepted                                          | 2026-11-28 |
+| 17  | **Cloudflare** (Pages for hosting; Worker + D1 + Cron for push & sync, free tier)                                     | Accepted                                          | 2026-11-28 |
+| 18  | Sync moves to Phase 2 (right after the MVP), before reminders                                                         | Accepted                                          | 2026-11-28 |
+| 19  | **styled-components** with a typed theme (`src/ui/theme.ts`) instead of CSS Modules                                   | Accepted                                          | 2026-11-28 |
+| 20  | **Dark theme only**; light/dark setting removed                                                                       | Accepted                                          | 2026-11-28 |
+| 21  | **Food v1 (meal prep)**: recipes, weekly plan (lunch & dinner × main & dessert), shopping list computed from the plan | Accepted                                          | 2026-11-28 |
 
 ---
 
@@ -57,6 +58,19 @@ Lightweight architecture decision records. Status: `Proposed` → `Accepted` / `
 ### 20. Dark theme only
 
 **Decision:** one carefully designed dark palette (near-black background, raised surfaces, indigo accent, orange-to-pink gym gradient), with the iOS status bar set to `black-translucent`. The Appearance setting was removed; a light theme could return later as a second theme object.
+
+### 21. Food v1 (meal prep)
+
+**Context:** you asked to start the meal-prep part next, ahead of its original Phase 5 slot. Agreed scope: recipes, a weekly plan and a generated shopping list; ingredients as amount + unit + item; lunch and dinner each with a main and a dessert; 1 serving by default. Freezer stock, budget and macros come later.
+
+**Decisions:**
+
+- **Structured ingredients** with a shared `ingredients` table, so the list adds amounts across recipes and scales by servings. Amounts add up per unit family (mass, volume, spoons, counts).
+- **The shopping list is computed, not stored**: it always matches the plan and needs no "regenerate" button. Only ticks (per week and ingredient) and hand-added items are saved.
+- **Supermarket sections are guessed from the name** (a keyword table in `domain/aisles.ts`), so nobody picks a section per ingredient. Not editable in v1.
+- **Plan several days at once** in the meal picker: the core meal-prep action (cook once, eat Monday to Friday).
+- **"Name, note" in one field** ("Chicken breast, diced") keeps the form short while letting different preparations combine on the list.
+- Shared number parsing moved from the gym module to `core/lib/numbers.ts`.
 
 ### 2, 5–7, 10, 12, 13
 

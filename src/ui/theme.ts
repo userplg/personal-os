@@ -23,6 +23,8 @@ export const theme = {
     accentSoft: 'rgba(139, 139, 255, 0.16)',
     gym: '#ff7a45',
     gymSoft: 'rgba(255, 122, 69, 0.16)',
+    food: '#6fe0a0',
+    foodSoft: 'rgba(111, 224, 160, 0.15)',
     success: '#3ddc97',
     successSoft: 'rgba(61, 220, 151, 0.14)',
     warning: '#ffb547',
@@ -33,6 +35,7 @@ export const theme = {
   gradients: {
     accent: 'linear-gradient(135deg, #8b8bff 0%, #b56cff 100%)',
     gym: 'linear-gradient(135deg, #ff8f3d 0%, #ff4d6d 100%)',
+    food: 'linear-gradient(135deg, #a8e063 0%, #12c2a0 100%)',
     glow: 'radial-gradient(120% 60% at 50% -10%, rgba(139, 139, 255, 0.18) 0%, rgba(9, 9, 13, 0) 60%)',
   },
   font: {
@@ -71,6 +74,7 @@ export const theme = {
     floating: '0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 16px 48px rgba(0, 0, 0, 0.55)',
     glowAccent: '0 8px 28px rgba(139, 139, 255, 0.35)',
     glowGym: '0 10px 32px rgba(255, 90, 90, 0.35)',
+    glowFood: '0 10px 32px rgba(18, 194, 160, 0.32)',
   },
   blur: 'saturate(180%) blur(24px)',
   layout: {

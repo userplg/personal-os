@@ -36,17 +36,27 @@ export function Screen({
 }: ScreenProps) {
   const navigate = useNavigate();
   const titleRef = useRef<HTMLHeadingElement>(null);
+  const topRef = useRef<HTMLDivElement>(null);
   const [scrolledPastTitle, setScrolledPastTitle] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
-    const element = titleRef.current;
-    if (!element || typeof IntersectionObserver === 'undefined') return;
-    const observer = new IntersectionObserver(
-      ([entry]) => setScrolledPastTitle(entry ? !entry.isIntersecting : false),
-      { threshold: 0 },
-    );
-    observer.observe(element);
-    return () => observer.disconnect();
+    if (typeof IntersectionObserver === 'undefined') return;
+    const observers: IntersectionObserver[] = [];
+    const watch = (element: Element | null, onChange: (hidden: boolean) => void) => {
+      if (!element) return;
+      const observer = new IntersectionObserver(
+        ([entry]) => onChange(entry ? !entry.isIntersecting : false),
+        { threshold: 0 },
+      );
+      observer.observe(element);
+      observers.push(observer);
+    };
+    // The bar turns frosted as soon as anything scrolls under it…
+    watch(topRef.current, setScrolled);
+    // …and the compact title appears once the large title has gone.
+    watch(titleRef.current, setScrolledPastTitle);
+    return () => observers.forEach((observer) => observer.disconnect());
   }, [largeTitle]);
 
   const compact = !largeTitle || scrolledPastTitle;
@@ -59,7 +69,8 @@ export function Screen({
 
   return (
     <div>
-      <NavBar $solid={scrolledPastTitle}>
+      <TopSentinel ref={topRef} aria-hidden="true" />
+      <NavBar $solid={scrolled || scrolledPastTitle || !largeTitle}>
         <Leading>
           {leading ??
             (backTo && (
@@ -247,4 +258,10 @@ const LargeTitle = styled.h1`
     letter-spacing: -0.02em;
     line-height: 1.15;
   `}
+`;
+
+/** Zero-height marker at the top of the page; once it scrolls away, the bar turns frosted. */
+const TopSentinel = styled.div`
+  height: 1px;
+  margin-bottom: -1px;
 `;

@@ -11,9 +11,10 @@
 4. [Finishing or discarding](#4-finishing-or-discarding)
 5. [Reviewing and editing past workouts](#5-reviewing-and-editing-past-workouts)
 6. [Exercise library and custom exercises](#6-exercise-library-and-custom-exercises)
-7. [Settings and data export](#7-settings-and-data-export)
-8. [Install and updates](#8-install-and-updates)
-9. [Lifecycles (state diagrams)](#9-lifecycles-state-diagrams)
+7. [Meal prep](#7-meal-prep)
+8. [Settings and data export](#8-settings-and-data-export)
+9. [Install and updates](#9-install-and-updates)
+10. [Lifecycles (state diagrams)](#10-lifecycles-state-diagrams)
 
 ---
 
@@ -25,10 +26,20 @@ Every screen and how you get between them. The tab bar (Gym, Settings) is always
 flowchart TD
     subgraph tabs["Tab bar"]
         GymTab(("Gym"))
+        FoodTab(("Food"))
         SetTab(("Settings"))
     end
 
     GymTab --> Home["Gym home<br/>/gym"]
+    FoodTab --> Planner["Meal planner<br/>/food"]
+    Planner -- "tap a meal cell" --> MealPick["Meal picker<br/>/food/plan"]
+    MealPick -- "pick a recipe or type a meal" --> Planner
+    MealPick -- "New recipe" --> RecipeNew["New recipe<br/>/food/recipes/new"]
+    RecipeNew -- "Save" --> MealPick
+    Planner -- "Shopping list card" --> Shop["Shopping list<br/>/food/shopping"]
+    Planner -- "Recipe book" --> Book["Recipe book<br/>/food/recipes"]
+    Book -- "row" --> Recipe["Recipe<br/>/food/recipes/:id"]
+    Recipe -- "Edit" --> RecipeEdit["Edit recipe"]
     SetTab --> Settings["Settings<br/>/settings"]
 
     Home -- "Start workout" --> Log["Log workout<br/>/gym/workouts/:id/log"]
@@ -58,7 +69,7 @@ flowchart TD
     ExDetail -- "Hide exercise" --> Library
 
     classDef main fill:#2a2a3a,stroke:#8b8bff,color:#fff
-    class Home,Log,Detail main
+    class Home,Log,Detail,Planner,Shop main
 ```
 
 ## 2. Logging a workout
@@ -174,7 +185,71 @@ flowchart TD
 
 Built-in exercises are added by `ensureSeedExercises()` on every launch if any are missing. It never re-adds an exercise you have hidden.
 
-## 7. Settings and data export
+## 7. Meal prep
+
+### Planning the week
+
+```mermaid
+flowchart TD
+    open([Open the Food tab]) --> planner["Meal planner: this week<br/>7 days × lunch & dinner × main & dessert"]
+    planner --> week{Plan another week?}
+    week -- yes --> switch["‹ / › week switcher<br/>(the week is kept in the URL)"] --> planner
+    week -- no --> cell["Tap an empty or filled cell,<br/>e.g. Monday · Lunch · Main"]
+    cell --> picker["Meal picker"]
+    picker --> days["Tick extra days<br/>e.g. Mon to Fri for a prepped lunch"]
+    days --> serv["Set servings (default 1)"]
+    serv --> what{What will you eat?}
+    what -- "a recipe" --> pick["Tap the recipe<br/>(the course being planned is listed first)"]
+    what -- "no recipe yet" --> newR["New recipe → fill in → Save<br/>returns to the picker"] --> pick
+    what -- "eating out, leftovers…" --> free["Type it under Something else → Add"]
+    what -- "nothing" --> rem["Remove from the selected days"]
+    pick --> save["planMeal(): one entry per ticked day,<br/>replacing what was there"]
+    free --> save
+    rem --> clear["clearMeal() for each ticked day"]
+    save --> planner
+    clear --> planner
+```
+
+### Writing a recipe
+
+| Field               | Notes                                                                                                          |
+| ------------------- | -------------------------------------------------------------------------------------------------------------- |
+| Name, course        | Course decides where it is listed (Mains / Desserts)                                                           |
+| Makes               | The servings the ingredient amounts are for; used for scaling                                                  |
+| Prep / cook minutes | Optional                                                                                                       |
+| Ingredients         | Amount · unit · "name, note". Empty amount = to taste. Names are suggested from ingredients you've used before |
+| Method              | One step per line; shown numbered                                                                              |
+| Notes               | Free text, e.g. "keeps 3 days in the fridge"                                                                   |
+
+### Shopping trip
+
+```mermaid
+flowchart TD
+    card([Tap the Shopping list card]) --> list["List for the week<br/>grouped Fruit & veg → Meat & fish → Dairy & eggs → …"]
+    list --> how["Each line: ingredient, total amount,<br/>which recipes need it"]
+    how --> tick["Tap a line to tick it<br/>toggleShoppingLine()"]
+    tick --> progress["Progress bar: N of M ticked"]
+    list --> extra["Add an item by hand<br/>(kitchen roll, snacks…)"]
+    extra --> tick
+    progress --> done{All ticked?}
+    done -- no --> tick
+    done -- yes --> finished(["All done"])
+    list --> reset["Untick all<br/>resetShoppingTicks()"]
+    planChange["You change the plan later"] -. "list updates by itself;<br/>ticks are kept" .-> list
+```
+
+### Planned meal lifecycle
+
+```mermaid
+stateDiagram-v2
+    [*] --> Empty
+    Empty --> Planned: pick a recipe or type a meal
+    Planned --> Planned: pick something else (replaces it)
+    Planned --> Empty: Remove
+    note right of Planned: One entry per day + slot + course. Recipe meals add their scaled ingredients to the shopping list.
+```
+
+## 8. Settings and data export
 
 ```mermaid
 flowchart TD
@@ -193,7 +268,7 @@ flowchart TD
     dl --> okmsg
 ```
 
-## 8. Install and updates
+## 9. Install and updates
 
 ```mermaid
 sequenceDiagram
@@ -220,7 +295,7 @@ sequenceDiagram
     A->>SW: activate new version → reload
 ```
 
-## 9. Lifecycles (state diagrams)
+## 10. Lifecycles (state diagrams)
 
 ### Workout
 

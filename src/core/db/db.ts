@@ -5,6 +5,14 @@ import type {
   WorkoutRecord,
   WorkoutSetRecord,
 } from './gymTypes';
+import type {
+  IngredientRecord,
+  MealPlanEntryRecord,
+  RecipeIngredientRecord,
+  RecipeRecord,
+  ShoppingCheckRecord,
+  ShoppingItemRecord,
+} from './foodTypes';
 import type { ActivityRecord, SettingRecord } from './types';
 
 export const DB_NAME = 'personal-os';
@@ -25,6 +33,12 @@ export class PersonalOsDb extends Dexie {
   workouts!: Table<WorkoutRecord, string>;
   workoutExercises!: Table<WorkoutExerciseRecord, string>;
   sets!: Table<WorkoutSetRecord, string>;
+  recipes!: Table<RecipeRecord, string>;
+  ingredients!: Table<IngredientRecord, string>;
+  recipeIngredients!: Table<RecipeIngredientRecord, string>;
+  mealPlanEntries!: Table<MealPlanEntryRecord, string>;
+  shoppingItems!: Table<ShoppingItemRecord, string>;
+  shoppingChecks!: Table<ShoppingCheckRecord, string>;
 
   constructor(name: string = DB_NAME) {
     super(name);
@@ -41,6 +55,16 @@ export class PersonalOsDb extends Dexie {
       workouts: 'id, startedAt',
       workoutExercises: 'id, workoutId, exerciseId',
       sets: 'id, workoutExerciseId, workoutId, exerciseId',
+    });
+
+    // v3 — Food: recipes, meal plan, shopping list.
+    this.version(3).stores({
+      recipes: 'id, title',
+      ingredients: 'id, key',
+      recipeIngredients: 'id, recipeId, ingredientId',
+      mealPlanEntries: 'id, localDate',
+      shoppingItems: 'id, weekStart',
+      shoppingChecks: 'id, weekStart',
     });
   }
 }
