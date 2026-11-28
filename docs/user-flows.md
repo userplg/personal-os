@@ -1,0 +1,277 @@
+# User Flows
+
+> How a user moves through the app, and what the code does at each step. Pair this with the [Developer guide](developer-guide.md).
+> Each flow names the screen and data function involved, so you can jump straight to the code.
+
+## Contents
+
+1. [Screen map](#1-screen-map)
+2. [Logging a workout](#2-logging-a-workout)
+3. [Ticking off a set](#3-ticking-off-a-set)
+4. [Finishing or discarding](#4-finishing-or-discarding)
+5. [Reviewing and editing past workouts](#5-reviewing-and-editing-past-workouts)
+6. [Exercise library and custom exercises](#6-exercise-library-and-custom-exercises)
+7. [Settings and data export](#7-settings-and-data-export)
+8. [Install and updates](#8-install-and-updates)
+9. [Lifecycles (state diagrams)](#9-lifecycles-state-diagrams)
+
+---
+
+## 1. Screen map
+
+Every screen and how you get between them. The tab bar (Gym, Settings) is always visible.
+
+```mermaid
+flowchart TD
+    subgraph tabs["Tab bar"]
+        GymTab(("Gym"))
+        SetTab(("Settings"))
+    end
+
+    GymTab --> Home["Gym home<br/>/gym"]
+    SetTab --> Settings["Settings<br/>/settings"]
+
+    Home -- "Start workout" --> Log["Log workout<br/>/gym/workouts/:id/log"]
+    Home -- "Resume (live card)" --> Log
+    Home -- "History row" --> Detail["Workout summary<br/>/gym/workouts/:id"]
+    Home -- "Exercises" --> Library["Exercise library<br/>/gym/exercises"]
+
+    Log -- "Add exercise" --> Picker["Add exercise<br/>…/:id/add-exercise"]
+    Picker -- "tap an exercise" --> Log
+    Picker -- "New" --> Form["New exercise<br/>/gym/exercises/new?addTo=:id"]
+    Form -- "Save (adds it to the workout)" --> Log
+    Log -- "exercise name" --> ExDetail["Exercise detail<br/>/gym/exercises/:exerciseId"]
+    Log -- "Finish" --> Detail
+    Log -- "Discard workout" --> Home
+
+    Detail -- "Edit" --> Edit["Edit workout<br/>…/:id/edit"]
+    Edit -- "Done" --> Detail
+    Edit -- "Add exercise" --> Picker
+    Detail -- "Exercise history" --> ExDetail
+    Detail -- "Delete workout" --> Home
+
+    Library -- "row" --> ExDetail
+    Library -- "+" --> Form2["New exercise<br/>/gym/exercises/new"]
+    Form2 -- "Save" --> ExDetail
+    ExDetail -- "Edit (custom only)" --> Form3["Edit exercise<br/>…/:exerciseId/edit"]
+    ExDetail -- "workout row" --> Detail
+    ExDetail -- "Hide exercise" --> Library
+
+    classDef main fill:#2a2a3a,stroke:#8b8bff,color:#fff
+    class Home,Log,Detail main
+```
+
+## 2. Logging a workout
+
+The main journey. Everything is saved the moment it changes, so closing the app at any point loses nothing.
+
+```mermaid
+flowchart TD
+    start([Open the app]) --> home["Gym home"]
+    home --> active{Workout already<br/>in progress?}
+    active -- yes --> resume["Tap the live card"] --> log
+    active -- no --> tapStart["Tap Start workout"]
+    tapStart --> sw["startWorkout()<br/>creates a workout named by time of day,<br/>or returns the active one"]
+    sw --> log["Log workout screen<br/>clock running"]
+
+    log --> addEx["Tap Add exercise"]
+    addEx --> pick{Exercise exists?}
+    pick -- yes --> choose["Search and tap it"]
+    pick -- no --> create["Tap New, fill in name,<br/>muscle, equipment, tracking"]
+    create --> createFn["createExercise()<br/>+ addExerciseToWorkout()"]
+    choose --> addFn["addExerciseToWorkout()<br/>adds the exercise with 1 empty set"]
+    createFn --> card
+    addFn --> card["Exercise card appears<br/>'Previous' column shows last session"]
+
+    card --> enter["Type weight and reps<br/>(or leave empty to reuse last time's)"]
+    enter --> tick["Tap ✓ (see §3)"]
+    tick --> more{More sets?}
+    more -- yes --> addSet["Tap Add set<br/>addSet() copies the last set's values"] --> enter
+    more -- no --> moreEx{More exercises?}
+    moreEx -- yes --> addEx
+    moreEx -- no --> finish(["Tap Finish (see §4)"])
+```
+
+**Small interactions on the log screen**
+
+| Gesture                     | Result                                     | Code                                                            |
+| --------------------------- | ------------------------------------------ | --------------------------------------------------------------- |
+| Tap the workout name        | Rename it (saved when you leave the field) | `WorkoutEditor` → `renameWorkout`                               |
+| Tap a set number            | Shows "Make warm-up / Delete set"          | `SetRow` → `updateSet`, `deleteSet`                             |
+| Tap **⋯** on an exercise    | Move up, move down, remove                 | `ExerciseCard` → `moveWorkoutExercise`, `removeWorkoutExercise` |
+| Tap the exercise name       | Opens its history and records              | link to `/gym/exercises/:id`                                    |
+| Rest timer −15 / +15 / Skip | Adjusts or stops the countdown             | `useRestTimer`                                                  |
+
+## 3. Ticking off a set
+
+```mermaid
+flowchart TD
+    tap([Tap ✓ on a set]) --> done{Already ticked?}
+    done -- yes --> untick["Untick: completedAt = null"] --> render
+    done -- no --> fill["Fill empty fields from the<br/>same set last session"]
+    fill --> valid{Has the values the<br/>tracking type needs?}
+    valid -- "no (e.g. no reps, nothing last time)" --> shake["Row shakes, nothing saved"]
+    valid -- yes --> save["Save values + completedAt = now"]
+    save --> timer["Start 90 s rest timer"]
+    save --> render["Live query re-renders:<br/>row turns green, card shows 2/3 sets"]
+    timer --> countdown["Floating timer counts down"]
+    countdown --> over["0:00 → 'Rest over'<br/>hides after 4 s"]
+```
+
+**Tracking types** decide what "has values" means: `weight_reps` needs weight and reps (weight 0 is allowed, e.g. an empty bar), `reps` needs reps, `time` needs seconds.
+
+## 4. Finishing or discarding
+
+```mermaid
+flowchart TD
+    fin([Tap Finish]) --> any{At least one set ticked?}
+    any -- no --> alert["Alert: tick a set or discard"] --> back([Back to logging])
+    any -- yes --> unfinished{Unticked sets?}
+    unfinished -- yes --> warn["Confirm: 'N unticked sets will be discarded'"]
+    unfinished -- no --> confirm["Confirm: 'Finish workout?'"]
+    warn -- cancel --> back
+    confirm -- cancel --> back
+    warn -- OK --> run
+    confirm -- OK --> run["finishWorkout()<br/>• remove unticked sets and empty exercises<br/>• set endedAt<br/>• log workout_completed<br/>• detect and log PRs"]
+    run --> summary(["Workout summary<br/>duration, volume, sets, records 🏆"])
+
+    disc([Tap Discard workout]) --> dconf{Confirm?}
+    dconf -- no --> back
+    dconf -- yes --> del["deleteWorkout()<br/>soft-deletes everything in it"] --> home([Gym home])
+```
+
+**Personal records** are compared only with workouts that **started earlier**, and an exercise's first-ever session sets no records.
+
+## 5. Reviewing and editing past workouts
+
+```mermaid
+flowchart LR
+    home["Gym home: History"] --> detail["Workout summary"]
+    detail --> stats["Stats: duration, volume,<br/>sets, records"]
+    detail --> sets["Sets per exercise<br/>with estimated 1RM"]
+    detail --> edit["Edit"] --> editor["Same editor as logging,<br/>no clock or rest timer"]
+    editor -- "Done" --> detail
+    detail --> delete["Delete workout"] --> conf{Confirm?} -- yes --> gone["deleteWorkout()"]
+```
+
+Records on the summary are **recalculated from the data** every time (`useSessionRecords`), so editing an old workout keeps them correct.
+
+## 6. Exercise library and custom exercises
+
+```mermaid
+flowchart TD
+    lib["Exercise library<br/>65 built-in, grouped by muscle, searchable"] --> row["Tap an exercise"]
+    row --> exd["Exercise detail<br/>records: heaviest, est. 1RM, most reps<br/>+ every session"]
+    lib --> plus["Tap +"] --> form["New exercise form"]
+    form --> unique{Name already used?}
+    unique -- yes --> err["Error under the name field"] --> form
+    unique -- no --> saved["createExercise()"] --> exd
+    exd --> custom{Custom exercise?}
+    custom -- yes --> editF["Edit → updateExercise()"]
+    custom -- yes --> hide["Hide → archiveExercise()<br/>history is kept"]
+    custom -- "no (built-in)" --> ro["Read-only"]
+```
+
+Built-in exercises are added by `ensureSeedExercises()` on every launch if any are missing. It never re-adds an exercise you have hidden.
+
+## 7. Settings and data export
+
+```mermaid
+flowchart TD
+    s["Settings"] --> units["Weight kg/lb · Currency · Week start"]
+    units --> upd["updateSetting()<br/>validated with Zod, saved instantly"]
+    upd --> everywhere["Every screen re-renders<br/>with the new unit (useSettings)"]
+
+    s --> exp["Export data"]
+    exp --> build["buildExport()<br/>all tables to JSON"]
+    build --> share{Can the device share files?}
+    share -- "yes (iPhone)" --> sheet["Share sheet → Save to Files / iCloud Drive"]
+    share -- no --> dl["Browser download"]
+    sheet --> cancel{Cancelled?}
+    cancel -- yes --> idle["Nothing happens"]
+    cancel -- no --> okmsg["'Export ready' message"]
+    dl --> okmsg
+```
+
+## 8. Install and updates
+
+```mermaid
+sequenceDiagram
+    actor U as User
+    participant S as Safari / Edge
+    participant H as Cloudflare Pages
+    participant SW as Service worker
+    participant A as App
+
+    U->>S: open the app's web address
+    S->>H: download app files
+    S->>SW: register service worker
+    SW->>SW: cache every app file
+    U->>S: Share → Add to Home Screen
+    Note over U,A: From now on it opens full-screen and works offline
+
+    Note over H: You push a new version to GitHub and Cloudflare deploys it
+    U->>A: open the app
+    SW->>H: check for a new version (also hourly)
+    H-->>SW: new files
+    SW->>A: "update ready"
+    A->>U: banner: A new version is available
+    U->>A: tap Update
+    A->>SW: activate new version → reload
+```
+
+## 9. Lifecycles (state diagrams)
+
+### Workout
+
+```mermaid
+stateDiagram-v2
+    [*] --> InProgress: startWorkout()
+    InProgress --> InProgress: add exercises / log sets / rename
+    InProgress --> Completed: finishWorkout()
+    InProgress --> Deleted: deleteWorkout() (Discard)
+    Completed --> Completed: edit sets and exercises
+    Completed --> Deleted: deleteWorkout()
+    Deleted --> [*]
+
+    note right of InProgress: endedAt = null. Only one at a time.
+    note right of Deleted: deletedAt is set. Hidden everywhere, kept for sync.
+```
+
+### Set
+
+```mermaid
+stateDiagram-v2
+    [*] --> Planned: addSet() / addExerciseToWorkout()
+    Planned --> Planned: type values
+    Planned --> Done: tick ✓ (values present)
+    Done --> Planned: untick
+    Planned --> Removed: delete set / finishWorkout() discards unticked
+    Done --> Removed: delete set
+    Removed --> [*]
+
+    note right of Done: completedAt is set. Counts towards volume and records if it is a working set.
+```
+
+### Rest timer
+
+```mermaid
+stateDiagram-v2
+    [*] --> Idle
+    Idle --> Running: a set is ticked (start 90 s)
+    Running --> Running: −15 / +15
+    Running --> Finished: countdown reaches 0
+    Running --> Idle: Skip
+    Finished --> Idle: Done, or 4 s later
+    note right of Running: endsAt is kept in localStorage, so it survives reloads
+```
+
+### Exercise
+
+```mermaid
+stateDiagram-v2
+    [*] --> Visible: seeded (built-in) or created (custom)
+    Visible --> Visible: edit (custom only)
+    Visible --> Hidden: archiveExercise()
+    note right of Hidden: archivedAt is set. Not in lists or the picker. History and records are kept.
+```

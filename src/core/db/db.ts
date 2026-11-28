@@ -1,0 +1,49 @@
+import Dexie, { type Table } from 'dexie';
+import type {
+  ExerciseRecord,
+  WorkoutExerciseRecord,
+  WorkoutRecord,
+  WorkoutSetRecord,
+} from './gymTypes';
+import type { ActivityRecord, SettingRecord } from './types';
+
+export const DB_NAME = 'personal-os';
+
+/**
+ * The on-device database (IndexedDB via Dexie) — the app's source of truth.
+ *
+ * Schema rules:
+ * - Never edit or delete an existing version block. Add a new `this.version(n)`
+ *   listing only the new or changed tables (and an `.upgrade()` for data changes).
+ * - Only indexed fields are listed in `stores`; other fields are stored as-is.
+ * - Every upgrade gets a test in core.test.ts.
+ */
+export class PersonalOsDb extends Dexie {
+  settings!: Table<SettingRecord, string>;
+  activityLog!: Table<ActivityRecord, string>;
+  exercises!: Table<ExerciseRecord, string>;
+  workouts!: Table<WorkoutRecord, string>;
+  workoutExercises!: Table<WorkoutExerciseRecord, string>;
+  sets!: Table<WorkoutSetRecord, string>;
+
+  constructor(name: string = DB_NAME) {
+    super(name);
+
+    // v1 — Phase 0 foundations.
+    this.version(1).stores({
+      settings: 'key',
+      activityLog: 'id, [module+kind], occurredAt, localDate',
+    });
+
+    // v2 — Gym Logger.
+    this.version(2).stores({
+      exercises: 'id, name',
+      workouts: 'id, startedAt',
+      workoutExercises: 'id, workoutId, exerciseId',
+      sets: 'id, workoutExerciseId, workoutId, exerciseId',
+    });
+  }
+}
+
+/** The shared database instance used by the app. Tests create their own instances. */
+export const db = new PersonalOsDb();

@@ -1,0 +1,63 @@
+# Decision Log
+
+Lightweight architecture decision records. Status: `Proposed` → `Accepted` / `Rejected` / `Superseded by #n`.
+
+| #   | Decision                                                                                 | Status                                            | Date       |
+| --- | ---------------------------------------------------------------------------------------- | ------------------------------------------------- | ---------- |
+| 1   | React Native + Expo + TypeScript + Expo Router                                           | Superseded by #15                                 | 2026-11-28 |
+| 2   | Local-first: on-device database is the source of truth                                   | Accepted                                          | 2026-11-28 |
+| 3   | Drizzle ORM over expo-sqlite                                                             | Superseded by #16                                 | 2026-11-28 |
+| 4   | Local-only MVP; backend later                                                            | Accepted (backend = Cloudflare, see #17)          | 2026-11-28 |
+| 5   | Sync-ready records: UUIDv7 ids, timestamps, soft deletes                                 | Accepted                                          | 2026-11-28 |
+| 6   | Feature-module architecture with lint-enforced import boundaries                         | Accepted                                          | 2026-11-28 |
+| 7   | Cross-module integration through a shared activity log and per-module metric APIs        | Accepted                                          | 2026-11-28 |
+| 8   | Own design system with typed tokens; no UI kit                                           | Accepted (styling: see #19)                       | 2026-11-28 |
+| 9   | Zustand for UI state only                                                                | Amended: only if React state becomes insufficient | 2026-11-28 |
+| 10  | MVP = Foundations + Gym Logger v1                                                        | Accepted                                          | 2026-11-28 |
+| 11  | No paid Apple account: Expo Go / free provisioning                                       | Superseded by #15                                 | 2026-11-28 |
+| 12  | Public GitHub repository; no secrets or personal data committed                          | Accepted                                          | 2026-11-28 |
+| 13  | Sentry for crash reporting, PII scrubbed, DSN-gated                                      | Accepted                                          | 2026-11-28 |
+| 14  | AI learning content generated ahead of time into content packs                           | Proposed                                          | 2026-11-28 |
+| 15  | **PWA**: Vite + React + TypeScript, installed to the Home Screen; also usable on Windows | Accepted                                          | 2026-11-28 |
+| 16  | **Dexie (IndexedDB)** as the local database                                              | Accepted                                          | 2026-11-28 |
+| 17  | **Cloudflare** (Pages for hosting; Worker + D1 + Cron for push & sync, free tier)        | Accepted                                          | 2026-11-28 |
+| 18  | Sync moves to Phase 2 (right after the MVP), before reminders                            | Accepted                                          | 2026-11-28 |
+| 19  | **styled-components** with a typed theme (`src/ui/theme.ts`) instead of CSS Modules      | Accepted                                          | 2026-11-28 |
+| 20  | **Dark theme only**; light/dark setting removed                                          | Accepted                                          | 2026-11-28 |
+
+---
+
+### 15. PWA instead of a native app
+
+**Context:** you want the app on your iPhone indefinitely and for free. A native app signed with a free Apple ID expires every 7 days, and SideStore-style refreshing is unofficial and fragile. The notifications needed (daily learning, grocery reminder, streak protection) are all coarse scheduled reminders, which a server can send as web push.
+**Decision:** build a PWA with Vite + React + TypeScript, hosted on Cloudflare Pages and installed to the Home Screen. It also installs as a desktop app on Windows.
+**Consequences:** a slightly less native feel (no haptics, imitated native navigation). Reminders need a small server. Data safety relies on export, then sync. A native wrapper (Capacitor) stays possible later.
+
+### 16. Dexie
+
+**Context:** need a reliable on-device database in iOS Safari with reactive queries and migrations.
+**Decision:** Dexie over IndexedDB, with `useLiveQuery` for reactive UI and versioned schemas.
+**Alternatives:** SQLite compiled to WebAssembly (keeps SQL, but needs the Origin Private File System and workers, is more complex and less proven on iOS), raw IndexedDB (verbose).
+
+### 17. Cloudflare
+
+**Decision:** Pages for the app; one Worker with Cron Triggers for web push; D1 for sync data. All within the free tier for one user. Secrets are kept only as Worker secrets.
+
+### 18. Sync earlier
+
+**Context:** you want to use the app on your PC too, and sync also fixes the PWA data-safety weakness.
+**Decision:** Phase 2 = login + sync; Phase 3 = reminders (reusing the same Worker).
+
+### 19. styled-components
+
+**Context:** you asked for styled-components.
+**Decision:** all styling uses styled-components v6 with a typed `DefaultTheme` (`src/ui/theme.ts`) and `createGlobalStyle`. Transient props (`$name`) keep styling props off the DOM. Exported styled pieces live in `.styles.ts` / `.ts` files so React Fast Refresh keeps working.
+**Consequences:** styles are injected at runtime, so the Content Security Policy allows `style-src 'unsafe-inline'` (scripts stay locked to `'self'`). Adds about 13 KB gzipped.
+
+### 20. Dark theme only
+
+**Decision:** one carefully designed dark palette (near-black background, raised surfaces, indigo accent, orange-to-pink gym gradient), with the iOS status bar set to `black-translucent`. The Appearance setting was removed; a light theme could return later as a second theme object.
+
+### 2, 5–7, 10, 12, 13
+
+See [02-architecture.md](02-architecture.md) and [04-roadmap.md](04-roadmap.md).
