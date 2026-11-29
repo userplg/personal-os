@@ -22,17 +22,27 @@
 
 ## 1. Screen map
 
-Every screen and how you get between them. The tab bar (Gym, Food, Dance, Learn, Settings) is always visible.
+Every screen and how you get between them. The tab bar (Home, Gym, Food, Dance, Learn) is always visible. Settings opens from the gear button on Home.
 
 ```mermaid
 flowchart TD
     subgraph tabs["Tab bar"]
+        HomeTab(("Home"))
         GymTab(("Gym"))
         FoodTab(("Food"))
         DanceTab(("Dance"))
         LearnTab(("Learn"))
-        SetTab(("Settings"))
     end
+
+    HomeTab --> Today["Home: today in every module<br/>/"]
+    Today -- "gear button" --> Settings["Settings<br/>/settings"]
+    Settings -- "back" --> Today
+    Today -- "Gym card" --> Home
+    Today -- "Gym card (workout running)" --> Log
+    Today -- "Food card" --> Planner
+    Today -- "Dance card" --> Practice
+    Today -- "Learn card" --> Lesson
+    Today -- "Learn card (lesson done, reviews due)" --> Review
 
     GymTab --> Home["Gym home<br/>/gym"]
     FoodTab --> Planner["Meal planner<br/>/food"]
@@ -44,7 +54,6 @@ flowchart TD
     Planner -- "Recipe book" --> Book["Recipe book<br/>/food/recipes"]
     Book -- "row" --> Recipe["Recipe<br/>/food/recipes/:id"]
     Recipe -- "Edit" --> RecipeEdit["Edit recipe"]
-    SetTab --> Settings["Settings<br/>/settings"]
     LearnTab --> LHome["Learn<br/>/learn"]
     LHome -- "Today's lesson" --> Lesson["Lesson + quiz<br/>/learn/topics/:id"]
     LHome -- "Review" --> Review["Review<br/>/learn/review"]
@@ -89,8 +98,10 @@ flowchart TD
     ExDetail -- "Hide exercise" --> Library
 
     classDef main fill:#2a2a3a,stroke:#8b8bff,color:#fff
-    class Home,Log,Detail,Planner,Shop,DHome,Branch,Move,LHome,Lesson main
+    class Today,Home,Log,Detail,Planner,Shop,DHome,Branch,Move,LHome,Lesson main
 ```
+
+**Home** is where the app opens. Each card answers "where does this stand today?" and its button names the next step: _Resume_ a running workout (the card pulses), _Start_ one, _Plan_ today's meals, _Log_ a practice, _Start_ today's lesson or _Review_ due questions once it's done. Cards update live, so finishing a workout or a lesson changes Home immediately.
 
 ## 2. Logging a workout
 

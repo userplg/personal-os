@@ -255,10 +255,11 @@ flowchart TD
 7. **Screens:** start each with `<Screen title="Tasks">` and build from `ui/` parts (`ListSection`, `ListRow`, `Button`, `StatGrid`, `EmptyState`).
 8. **Routes:** re-export every screen from `screens/index.ts`. In `index.tsx`, create `const screen = lazyScreens(() => import('./screens'));` (from `@/core/lib/lazyRoute`), give each route `lazy: screen('TasksHomeScreen')` instead of an `element`, export `tasksRoutes`, and add it next to `gymRoutes` in `src/app/router.tsx`. Never import a screen statically from `index.tsx`, or the feature lands back in the main bundle.
 9. **Tab:** add `{ to: '/tasks', label: 'Tasks', icon: … }` to `TABS` in `src/app/TabLayout.tsx`. Add the icon to `ui/icons.tsx` and export it from `ui/index.ts`.
-10. **Accent colour (optional):** add e.g. `tasks` and `tasksSoft` to `theme.colors` in `ui/theme.ts`.
-11. **Docs:** module README, a line in the folder map and diagrams in [developer-guide.md](developer-guide.md), flows in [user-flows.md](user-flows.md), and a roadmap status update.
+10. **Home card:** add `today.ts` with a pure `summariseTasksToday()` (plus `today.test.ts`) and a `useTasksToday()` hook returning a `TodaySummary` (`core/lib/today.ts`), then add a `TodayCard` in `features/home/screens/HomeScreen.tsx`. Home imports it from `@/features/tasks/today`; don't re-export it from `index.tsx`, or the module's data code lands in the main bundle.
+11. **Accent colour (optional):** add e.g. `tasks` and `tasksSoft` to `theme.colors` in `ui/theme.ts`.
+12. **Docs:** module README, a line in the folder map and diagrams in [developer-guide.md](developer-guide.md), flows in [user-flows.md](user-flows.md), and a roadmap status update.
 
-> The tab bar is designed for up to 5 tabs. When modules outnumber that, the planned Home tab (Phase 6) becomes the hub.
+> The tab bar is designed for up to 5 tabs and is now full (Home, Gym, Food, Dance, Learn). A new module needs a decision first: reach it from its Home card, or add a "More" tab.
 
 ---
 

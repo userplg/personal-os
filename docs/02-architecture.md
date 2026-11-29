@@ -74,7 +74,7 @@ GitHub (public repo) ──push──▶ Cloudflare Pages ──HTTPS──▶ i
 ### Layering rules (enforced by ESLint `no-restricted-imports`)
 
 1. `src/app/` composes screens from features; no business logic.
-2. A feature may import from `ui/` and `core/`, and **only from another feature's public `index.ts`** (never deep imports).
+2. A feature may import from `ui/` and `core/`, and **only from another feature's public `index.ts`** (never deep imports). The one exception is `@/features/<name>/today`, the summary hook used by Home (decision #25).
 3. `ui/` must not import `features/` or `core/db`.
 4. `domain/` folders are pure TypeScript (no React, no Dexie) and carry most unit tests.
 5. Screens never touch Dexie tables directly; they go through the feature's `data/` repository functions or hooks.

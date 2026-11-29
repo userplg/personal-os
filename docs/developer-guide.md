@@ -21,13 +21,14 @@
 11. [The food module](#11-the-food-module)
 12. [The breakdance module](#12-the-breakdance-module)
 13. [The learning module](#13-the-learning-module)
-14. [Routing](#14-routing)
-15. [Styling and the design system](#15-styling-and-the-design-system)
-16. [Cross-module connection: the activity log](#16-cross-module-connection-the-activity-log)
-17. [Testing](#17-testing)
-18. [Conventions cheat sheet](#18-conventions-cheat-sheet)
-19. [Glossary](#19-glossary)
-20. [Troubleshooting](#20-troubleshooting)
+14. [The Home screen](#14-the-home-screen)
+15. [Routing](#15-routing)
+16. [Styling and the design system](#16-styling-and-the-design-system)
+17. [Cross-module connection: the activity log](#17-cross-module-connection-the-activity-log)
+18. [Testing](#18-testing)
+19. [Conventions cheat sheet](#19-conventions-cheat-sheet)
+20. [Glossary](#20-glossary)
+21. [Troubleshooting](#21-troubleshooting)
 
 ---
 
@@ -35,7 +36,7 @@
 
 **Personal OS** is a personal life-organiser for one person, built as a **Progressive Web App (PWA)**: a website that installs to the iPhone Home Screen (and as a desktop app on Windows) and works **fully offline**.
 
-- **Built today:** the app shell, Settings, the **Gym** module (workout logging, history, personal records) and **Food** v1 (recipes, weekly meal plan, shopping list), **Breakdance** v1 (skill tree, practice log, videos) and **Daily Learning** v1 (Java lessons, quizzes, spaced review).
+- **Built today:** the app shell, a **Home** screen (today across every module), Settings, the **Gym** module (workout logging, history, personal records) and **Food** v1 (recipes, weekly meal plan, shopping list), **Breakdance** v1 (skill tree, practice log, videos) and **Daily Learning** v1 (Java lessons, quizzes, spaced review).
 - **Planned:** Tasks, Goals & Progress, reminders, and more Food and Learning features (see [roadmap](04-roadmap.md)).
 
 **Local-first** is the key idea: all data lives in the browser's database on the device (IndexedDB). There is no server yet, so there are no API calls to wait for.
@@ -100,6 +101,7 @@ PersonalOS/
 │  │  ├─ food/                 recipes, weekly meal plan, shopping list (same layout as gym)
 │  │  ├─ breakdance/           skill tree, practice log, videos (+ media/ for video helpers)
 │  │  ├─ learning/             daily lessons, quizzes, spaced review (+ content/ for the lessons)
+│  │  ├─ home/                 the start screen: one today card per module (each module's today.ts)
 │  │  └─ settings/
 │  ├─ core/                  SHARED SERVICES — no UI, used by every feature
 │  │  ├─ db/                   the Dexie database + record types
@@ -114,7 +116,7 @@ PersonalOS/
 └─ .github/workflows/ci.yml  CI
 ```
 
-Each of `src/core`, `src/ui`, `src/features/gym`, `src/features/food`, `src/features/breakdance` and `src/features/learning` has its own short `README.md`.
+Each of `src/core`, `src/ui`, `src/features/gym`, `src/features/food`, `src/features/breakdance`, `src/features/learning` and `src/features/home` has its own short `README.md`.
 
 ## 5. The four layers and their rules
 
@@ -126,12 +128,15 @@ flowchart TB
     food["<b>features/food</b>"]
     dance["<b>features/breakdance</b>"]
     learning["<b>features/learning</b>"]
+    home["<b>features/home</b>"]
     future["features/tasks, goals…<br/>(future)"]
     ui["<b>ui/</b><br/>theme, Screen, ListRow, Button…"]
     core["<b>core/</b><br/>db, settings, activity, export, lib"]
     dexie[("Dexie → IndexedDB")]
 
-    app --> gym & food & dance & learning & settings & future
+    app --> home & gym & food & dance & learning & settings & future
+    home -. "@/features/*/today" .-> gym & food & dance & learning
+    home --> ui & core
     gym --> ui & core
     settings --> ui & core
     food --> ui & core
@@ -146,13 +151,13 @@ flowchart TB
     class future planned
 ```
 
-| Rule                                                                    | Why                                                    | Enforced by                    |
-| ----------------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------ |
-| `app/` only wires screens together; no business logic                   | One place to see the whole app                         | Review                         |
-| A feature imports another feature **only via its `index.ts`**           | Features can change internally without breaking others | ESLint `no-restricted-imports` |
-| `ui/` never imports features, `core/db` or `app/`                       | The design system stays reusable and testable          | ESLint                         |
-| `domain/` folders are pure TypeScript: no React, no database            | Logic is easy to unit-test and reason about            | ESLint                         |
-| Screens never call Dexie directly; they use `data/` functions and hooks | One place per feature that knows the storage details   | Convention                     |
+| Rule                                                                       | Why                                                    | Enforced by                    |
+| -------------------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------ |
+| `app/` only wires screens together; no business logic                      | One place to see the whole app                         | Review                         |
+| A feature imports another feature **only via its `index.ts`** (or `today`) | Features can change internally without breaking others | ESLint `no-restricted-imports` |
+| `ui/` never imports features, `core/db` or `app/`                          | The design system stays reusable and testable          | ESLint                         |
+| `domain/` folders are pure TypeScript: no React, no database               | Logic is easy to unit-test and reason about            | ESLint                         |
+| Screens never call Dexie directly; they use `data/` functions and hooks    | One place per feature that knows the storage details   | Convention                     |
 
 Inside a feature, dependencies flow one way:
 
@@ -190,12 +195,12 @@ sequenceDiagram
     A->>A: ThemeProvider + GlobalStyle (dark theme)
     A->>A: UpdatePrompt registers the service worker
     A->>R: RouterProvider
-    R->>R: "/" redirects to "/gym"
-    R->>R: lazy: load the gym chunk (screens/index.ts), RouteLoading meanwhile
-    R->>G: TabLayout → GymLayout
-    G->>D: ensureSeedExercises() (adds built-in exercises if missing)
+    R->>R: "/" is the Home route
+    R->>R: lazy: load the home chunk (screens/index.ts), RouteLoading meanwhile
+    R->>G: TabLayout → HomeScreen
+    G->>D: each module's use…Today hook runs its live query
     D-->>D: first open: creates or upgrades tables (db.version blocks)
-    R->>B: GymHomeScreen renders, live queries load data
+    R->>B: four Today cards render (GymLayout seeds exercises on the first /gym visit)
 ```
 
 The database opens lazily on first use. If the schema version in code is newer than the one on the device, Dexie upgrades it automatically (see [§8](#8-the-data-model)).
@@ -893,17 +898,42 @@ sequenceDiagram
 | What lessons can format      | `domain/markdown.ts` (parser) and `components/LessonBody.tsx`                                       |
 | Learning accent colours      | `learn`, `learnSoft`, `gradients.learn`, `shadows.glowLearn` in `ui/theme.ts`; `font.mono` for code |
 
-## 14. Routing
+## 14. The Home screen
+
+`/` shows a greeting, today's date, and one card per module saying where it stands today. Tapping a card goes to the most useful place: the workout log when one is running, today's lesson, a new practice, the meal plan.
 
 ```mermaid
 flowchart LR
-    root["/ (TabLayout + tab bar)"] --> idx["/ → redirect to /gym"]
+    H["features/home<br/>HomeScreen + TodayCard"] --> G["@/features/gym/today<br/>useGymToday"]
+    H --> F["@/features/food/today<br/>useFoodToday"]
+    H --> D["@/features/breakdance/today<br/>useDanceToday"]
+    H --> L["@/features/learning/today<br/>useLearningToday"]
+    G & F & D & L --> T["TodaySummary<br/>(core/lib/today.ts)"]
+```
+
+- **Home owns no data and no wording.** Each module has a `today.ts` with a pure `summarise…Today()` (unit-tested in `today.test.ts`) and a `use…Today()` hook that feeds it live queries. Both return a `TodaySummary`: headline, optional detail, optional label/value lines, link, action label, and `live` for a workout in progress.
+- **`today` is each module's second public entry.** The lint boundary rule allows `@/features/<name>/today` as well as the index. The hook is kept out of the index on purpose: the router imports every index, so exporting the hook there would pull the module's data code into the app shell (it grew from 383 KB to 521 KB when tried).
+- Settings moved from the tab bar to a gear button on Home, keeping the tab bar at five items.
+- Seeds still run in the module layouts. Before the Dance tab has ever been opened, the dance card says "Start your skill tree" instead of "0 of 0 moves".
+
+| Card  | Shows                                                                           | Opens                                    |
+| ----- | ------------------------------------------------------------------------------- | ---------------------------------------- |
+| Gym   | Workout in progress (pulsing), or today's workout, or the last one              | The log, the workout, or `/gym`          |
+| Food  | Today's lunch and dinner (desserts appended), items left on the shopping list   | `/food`                                  |
+| Dance | Today's practice time, or the next move to practise; week sessions; moves clean | `/dance/practice/new`                    |
+| Learn | Today's lesson, or that it's done with the score; streak; reviews due           | The lesson, `/learn/review`, or `/learn` |
+
+## 15. Routing
+
+```mermaid
+flowchart LR
+    root["/ (TabLayout + tab bar)"] --> idx["/<br/>HomeScreen"]
     root --> gym["/gym (GymLayout)"]
     root --> food["/food"]
     root --> dance["/dance (DanceLayout)"]
     root --> learn["/learn"]
     root --> set["/settings"]
-    root --> any["* → redirect to /gym"]
+    root --> any["* → redirect to /"]
 
     gym --> g0["/gym<br/>GymHomeScreen"]
     gym --> g1["/gym/workouts/:workoutId<br/>WorkoutDetailScreen"]
@@ -937,13 +967,14 @@ flowchart LR
     learn --> l3["/learn/review<br/>ReviewScreen"]
 ```
 
-- The app-level router is [`src/app/router.tsx`](../src/app/router.tsx). Each feature exports its own route object (`gymRoutes`, `foodRoutes`, `breakdanceRoutes`, `learningRoutes`, `settingsRoutes`) from its `index.tsx`, and the app mounts it.
+- The app-level router is [`src/app/router.tsx`](../src/app/router.tsx). Each feature exports its own route object (`homeRoutes`, `gymRoutes`, `foodRoutes`, `breakdanceRoutes`, `learningRoutes`, `settingsRoutes`) from its `index.tsx`, and the app mounts it.
 - **Each feature is its own code chunk.** Routes don't import screens directly: they use `lazy: screen('GymHomeScreen')`, where `screen = lazyScreens(() => import('./screens'))` ([`core/lib/lazyRoute.ts`](../src/core/lib/lazyRoute.ts)) and `screens/index.ts` re-exports every screen of the feature. One dynamic import per feature means one chunk per feature, fetched the first time any of its routes opens.
 - The main bundle holds only the app shell (router, tab bar, theme, `ui/`, `core/`). The service worker precaches every chunk, so after install nothing waits on the network. While the first chunk loads on app start, the root route's `HydrateFallback` (`app/RouteLoading.tsx`) shows a blank dark screen.
+- Tabs: Home, Gym, Food, Dance, Learn. Settings is not a tab; it opens from the gear button on Home, and its back button returns there.
 - `chunkSizeWarningLimit` in `vite.config.ts` is 500 KB: a build warning means something large slipped into the shell.
 - Screens guard themselves: e.g. `WorkoutLogScreen` redirects to the summary if the workout is already finished, and to `/gym` if it doesn't exist.
 
-## 15. Styling and the design system
+## 16. Styling and the design system
 
 ```mermaid
 flowchart LR
@@ -978,7 +1009,7 @@ flowchart LR
 - **Exported styled pieces go in a `.ts` / `.styles.ts` file** (e.g. `IconBadge.ts`, `shared.styles.ts`). `.tsx` files export only React components, or React Fast Refresh (instant reload) stops working.
 - **iOS details:** respect the safe areas (`theme.layout.safeTop` etc.), keep inputs at 16px or more (otherwise iOS zooms in), and use `bottomInset` so content isn't hidden behind the floating tab bar.
 
-## 16. Cross-module connection: the activity log
+## 17. Cross-module connection: the activity log
 
 Modules never read each other's tables. When something worth remembering happens, a module **records an activity**. Future modules (Goals, Home) read the log.
 
@@ -998,7 +1029,7 @@ flowchart LR
 
 `kind` must be `snake_case` (validated). Use `value` for the headline number (e.g. volume in kg) and `metadata` for extra detail.
 
-## 17. Testing
+## 18. Testing
 
 | What                                         | Where                                               | How                                                                                  |
 | -------------------------------------------- | --------------------------------------------------- | ------------------------------------------------------------------------------------ |
@@ -1015,7 +1046,7 @@ npm run test:watch   # re-runs on save
 
 Rule of thumb: **new logic → a domain test; new data function → a data test; new schema version → an upgrade test.**
 
-## 18. Conventions cheat sheet
+## 19. Conventions cheat sheet
 
 | Topic              | Convention                                                                                         |
 | ------------------ | -------------------------------------------------------------------------------------------------- |
@@ -1033,7 +1064,7 @@ Rule of thumb: **new logic → a domain test; new data function → a data test;
 | Imports            | Use the `@/` alias for `src/`; relative imports only within a feature                              |
 | Formatting         | Prettier (`npm run format`), single quotes, 100-char lines                                         |
 
-## 19. Glossary
+## 20. Glossary
 
 | Term                      | Meaning                                                                          |
 | ------------------------- | -------------------------------------------------------------------------------- |
@@ -1051,7 +1082,7 @@ Rule of thumb: **new logic → a domain test; new data function → a data test;
 | **Activity log**          | Shared table of events that connects modules                                     |
 | **Transient prop**        | A styled-components prop starting with `$`, used for styling only                |
 
-## 20. Troubleshooting
+## 21. Troubleshooting
 
 | Problem                                                                  | Fix                                                                                                                                                                                             |
 | ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

@@ -33,9 +33,11 @@ export default defineConfig([
         {
           patterns: [
             {
-              group: ['@/features/*/*'],
+              // `today` is the second public entry: the Home screen's summary hook,
+              // kept out of the index so the app shell doesn't bundle module data code.
+              group: ['@/features/*/*', '!@/features/*/today'],
               message:
-                "Import other features only through their public index (e.g. '@/features/gym').",
+                "Import other features only through their public index (e.g. '@/features/gym'), or their 'today' summary.",
             },
           ],
         },
