@@ -20,13 +20,14 @@
 10. [The gym module, file by file](#10-the-gym-module-file-by-file)
 11. [The food module](#11-the-food-module)
 12. [The breakdance module](#12-the-breakdance-module)
-13. [Routing](#13-routing)
-14. [Styling and the design system](#14-styling-and-the-design-system)
-15. [Cross-module connection: the activity log](#15-cross-module-connection-the-activity-log)
-16. [Testing](#16-testing)
-17. [Conventions cheat sheet](#17-conventions-cheat-sheet)
-18. [Glossary](#18-glossary)
-19. [Troubleshooting](#19-troubleshooting)
+13. [The learning module](#13-the-learning-module)
+14. [Routing](#14-routing)
+15. [Styling and the design system](#15-styling-and-the-design-system)
+16. [Cross-module connection: the activity log](#16-cross-module-connection-the-activity-log)
+17. [Testing](#17-testing)
+18. [Conventions cheat sheet](#18-conventions-cheat-sheet)
+19. [Glossary](#19-glossary)
+20. [Troubleshooting](#20-troubleshooting)
 
 ---
 
@@ -34,8 +35,8 @@
 
 **Personal OS** is a personal life-organiser for one person, built as a **Progressive Web App (PWA)**: a website that installs to the iPhone Home Screen (and as a desktop app on Windows) and works **fully offline**.
 
-- **Built today:** the app shell, Settings, the **Gym** module (workout logging, history, personal records) and **Food** v1 (recipes, weekly meal plan, shopping list) and **Breakdance** v1 (skill tree, practice log, videos).
-- **Planned:** Tasks, Goals & Progress, Daily Learning, and more Food features (see [roadmap](04-roadmap.md)).
+- **Built today:** the app shell, Settings, the **Gym** module (workout logging, history, personal records) and **Food** v1 (recipes, weekly meal plan, shopping list), **Breakdance** v1 (skill tree, practice log, videos) and **Daily Learning** v1 (Java lessons, quizzes, spaced review).
+- **Planned:** Tasks, Goals & Progress, reminders, and more Food and Learning features (see [roadmap](04-roadmap.md)).
 
 **Local-first** is the key idea: all data lives in the browser's database on the device (IndexedDB). There is no server yet, so there are no API calls to wait for.
 
@@ -98,6 +99,7 @@ PersonalOS/
 │  │  │  └─ hooks/               UI hooks (clock, rest timer)
 │  │  ├─ food/                 recipes, weekly meal plan, shopping list (same layout as gym)
 │  │  ├─ breakdance/           skill tree, practice log, videos (+ media/ for video helpers)
+│  │  ├─ learning/             daily lessons, quizzes, spaced review (+ content/ for the lessons)
 │  │  └─ settings/
 │  ├─ core/                  SHARED SERVICES — no UI, used by every feature
 │  │  ├─ db/                   the Dexie database + record types
@@ -112,7 +114,7 @@ PersonalOS/
 └─ .github/workflows/ci.yml  CI
 ```
 
-Each of `src/core`, `src/ui`, `src/features/gym`, `src/features/food` and `src/features/breakdance` has its own short `README.md`.
+Each of `src/core`, `src/ui`, `src/features/gym`, `src/features/food`, `src/features/breakdance` and `src/features/learning` has its own short `README.md`.
 
 ## 5. The four layers and their rules
 
@@ -123,16 +125,18 @@ flowchart TB
     settings["<b>features/settings</b>"]
     food["<b>features/food</b>"]
     dance["<b>features/breakdance</b>"]
+    learning["<b>features/learning</b>"]
     future["features/tasks, goals…<br/>(future)"]
     ui["<b>ui/</b><br/>theme, Screen, ListRow, Button…"]
     core["<b>core/</b><br/>db, settings, activity, export, lib"]
     dexie[("Dexie → IndexedDB")]
 
-    app --> gym & food & dance & settings & future
+    app --> gym & food & dance & learning & settings & future
     gym --> ui & core
     settings --> ui & core
     food --> ui & core
     dance --> ui & core
+    learning --> ui & core
     future --> ui & core
     core --> dexie
 
@@ -187,6 +191,7 @@ sequenceDiagram
     A->>A: UpdatePrompt registers the service worker
     A->>R: RouterProvider
     R->>R: "/" redirects to "/gym"
+    R->>R: lazy: load the gym chunk (screens/index.ts), RouteLoading meanwhile
     R->>G: TabLayout → GymLayout
     G->>D: ensureSeedExercises() (adds built-in exercises if missing)
     D-->>D: first open: creates or upgrades tables (db.version blocks)
@@ -469,6 +474,7 @@ Every record except `SETTINGS` also has `createdAt`, `updatedAt` and `deletedAt`
 | 2       | `exercises`, `workouts`, `workoutExercises`, `sets`                                                    |
 | 3       | `recipes`, `ingredients`, `recipeIngredients`, `mealPlanEntries`, `shoppingItems`, `shoppingChecks`    |
 | 4       | `danceMoves`, `danceLevelChanges`, `dancePractices`, `dancePracticeMoves`, `danceVideos`, `mediaFiles` |
+| 5       | `learningCompletions`, `learningAttempts`, `learningReviews` (lessons themselves are bundled content)  |
 
 Full rationale and planned tables for other modules: [03-database-design.md](03-database-design.md).
 
@@ -815,7 +821,79 @@ sequenceDiagram
 | Maximum video size                       | `MAX_VIDEO_BYTES` in `features/breakdance/data/videos.ts`                                                     |
 | Breakdance accent colours                | `dance`, `danceSoft`, `gradients.dance`, `shadows.glowDance` in `ui/theme.ts`                                 |
 
-## 13. Routing
+## 13. The learning module
+
+Daily Java: one short lesson a day with a 3-question quiz, spaced review of earlier questions, and a streak. Module README: [`src/features/learning`](../src/features/learning/README.md).
+
+### Content versus progress
+
+```mermaid
+flowchart LR
+    subgraph bundled["Bundled content (read-only, in the code)"]
+        pack["content/java/part1–3.ts<br/>30 topics × lesson + 3 questions"]
+    end
+    subgraph db["Progress (Dexie v5)"]
+        comp[("learningCompletions<br/>lesson finished on a day")]
+        att[("learningAttempts<br/>every answer")]
+        rev[("learningReviews<br/>one per question: box + due date")]
+    end
+    pack -- "loadPack(): its own JS chunk" --> screens["Learn screens"]
+    screens -- "recordAnswer()" --> att
+    screens -- "recordAnswer()" --> rev
+    screens -- "completeLesson()" --> comp
+    comp -- "lesson_completed" --> log[("activityLog")]
+```
+
+- **Lessons are code, not data**: a content update ships with the app and can never overwrite progress. Progress refers to topics and questions by permanent string ids (`java-records`, `java-records-2`).
+- The pack is loaded with a dynamic `import()`, so it's a separate chunk: the main bundle stays small, and the service worker still precaches it for offline use.
+- `content.test.ts` checks the pack: unique ids, answers in range, no duplicate options, closed code fences, a code example in every lesson.
+
+### A day's session
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant H as LearnHomeScreen
+    participant L as LessonScreen
+    participant Q as QuizRunner
+    participant P as data/progress
+    H->>H: pickTodaysTopic(): finished today, else next unfinished
+    H->>L: open /learn/topics/:id
+    L->>L: read the lesson (LessonBody renders the Markdown subset)
+    L->>Q: Start quiz
+    loop each question
+        Q->>P: recordAnswer(): attempt + next Leitner box
+    end
+    Q->>L: Finish (correct, total)
+    L->>P: completeLesson(): completion + activity
+```
+
+- **Spaced review** uses Leitner boxes 1–5, due after 1, 3, 7, 14 and 30 days. A right answer moves a question up a box; a wrong one sends it back to box 1 (due tomorrow). `/learn/review` takes up to 10 due questions, most overdue first.
+- **Options are shuffled** with a seed from the question id (`optionOrder`), so authors can put the right answer anywhere and a question always looks the same.
+- **Streak** = days in a row with at least one finished lesson. It survives until the end of today if yesterday was done.
+
+### Which data each screen uses
+
+| Screen            | Reads (hooks)                                                  | Writes (data functions)                             |
+| ----------------- | -------------------------------------------------------------- | --------------------------------------------------- |
+| `LearnHomeScreen` | `usePack`, `useCompletions`, `useDueReviews`, `useAnswerStats` | —                                                   |
+| `LessonScreen`    | `usePack`, `useDueReviews`                                     | `recordAnswer` (via `QuizRunner`), `completeLesson` |
+| `ReviewScreen`    | `usePack`, `useDueReviews`                                     | `recordAnswer` (via `QuizRunner`)                   |
+| `TopicsScreen`    | `usePack`, `useCompletions`                                    | —                                                   |
+
+### Where to find things
+
+| I want to change…            | Look in                                                                                             |
+| ---------------------------- | --------------------------------------------------------------------------------------------------- |
+| A lesson or question         | `features/learning/content/java/part*.ts` (never change an id; bump `version` in `java/index.ts`)   |
+| Add a new track              | A new pack next to `content/java`, loaded from `content/loadPack.ts`                                |
+| Review intervals             | `REVIEW_INTERVALS` in `features/learning/domain/schedule.ts`                                        |
+| Which lesson is "today's"    | `pickTodaysTopic` in `domain/schedule.ts`                                                           |
+| Questions per review session | `REVIEW_SESSION_SIZE` in `features/learning/labels.ts`                                              |
+| What lessons can format      | `domain/markdown.ts` (parser) and `components/LessonBody.tsx`                                       |
+| Learning accent colours      | `learn`, `learnSoft`, `gradients.learn`, `shadows.glowLearn` in `ui/theme.ts`; `font.mono` for code |
+
+## 14. Routing
 
 ```mermaid
 flowchart LR
@@ -823,6 +901,7 @@ flowchart LR
     root --> gym["/gym (GymLayout)"]
     root --> food["/food"]
     root --> dance["/dance (DanceLayout)"]
+    root --> learn["/learn"]
     root --> set["/settings"]
     root --> any["* → redirect to /gym"]
 
@@ -851,12 +930,20 @@ flowchart LR
     dance --> d5["/dance/practice/new · /:practiceId<br/>PracticeFormScreen"]
     dance --> d6["/dance/videos/:videoId<br/>VideoScreen"]
     dance --> d7["/dance/compare?a&b<br/>CompareScreen"]
+
+    learn --> l0["/learn<br/>LearnHomeScreen"]
+    learn --> l1["/learn/topics<br/>TopicsScreen"]
+    learn --> l2["/learn/topics/:topicId<br/>LessonScreen"]
+    learn --> l3["/learn/review<br/>ReviewScreen"]
 ```
 
-- The app-level router is [`src/app/router.tsx`](../src/app/router.tsx). Each feature exports its own route object (`gymRoutes`, `foodRoutes`, `breakdanceRoutes`) from its `index.tsx`, and the app mounts it.
+- The app-level router is [`src/app/router.tsx`](../src/app/router.tsx). Each feature exports its own route object (`gymRoutes`, `foodRoutes`, `breakdanceRoutes`, `learningRoutes`, `settingsRoutes`) from its `index.tsx`, and the app mounts it.
+- **Each feature is its own code chunk.** Routes don't import screens directly: they use `lazy: screen('GymHomeScreen')`, where `screen = lazyScreens(() => import('./screens'))` ([`core/lib/lazyRoute.ts`](../src/core/lib/lazyRoute.ts)) and `screens/index.ts` re-exports every screen of the feature. One dynamic import per feature means one chunk per feature, fetched the first time any of its routes opens.
+- The main bundle holds only the app shell (router, tab bar, theme, `ui/`, `core/`). The service worker precaches every chunk, so after install nothing waits on the network. While the first chunk loads on app start, the root route's `HydrateFallback` (`app/RouteLoading.tsx`) shows a blank dark screen.
+- `chunkSizeWarningLimit` in `vite.config.ts` is 500 KB: a build warning means something large slipped into the shell.
 - Screens guard themselves: e.g. `WorkoutLogScreen` redirects to the summary if the workout is already finished, and to `/gym` if it doesn't exist.
 
-## 14. Styling and the design system
+## 15. Styling and the design system
 
 ```mermaid
 flowchart LR
@@ -891,7 +978,7 @@ flowchart LR
 - **Exported styled pieces go in a `.ts` / `.styles.ts` file** (e.g. `IconBadge.ts`, `shared.styles.ts`). `.tsx` files export only React components, or React Fast Refresh (instant reload) stops working.
 - **iOS details:** respect the safe areas (`theme.layout.safeTop` etc.), keep inputs at 16px or more (otherwise iOS zooms in), and use `bottomInset` so content isn't hidden behind the floating tab bar.
 
-## 15. Cross-module connection: the activity log
+## 16. Cross-module connection: the activity log
 
 Modules never read each other's tables. When something worth remembering happens, a module **records an activity**. Future modules (Goals, Home) read the log.
 
@@ -900,18 +987,18 @@ flowchart LR
     gym["Gym<br/>finishWorkout()"] -- "workout_completed<br/>pr_set" --> ra["core/activity<br/>recordActivity()"]
     dance["Breakdance<br/>savePractice(), setMoveLevel()"] -- "practice_logged<br/>move_level_changed" --> ra
     tasks["Tasks (future)"] -. "task_completed" .-> ra
-    learn["Learning (future)"] -. "topic_completed" .-> ra
+    learn["Learning<br/>completeLesson()"] -- "lesson_completed" --> ra
     ra --> log[("activityLog table")]
     log -. reads .-> goals["Goals & Progress (future)"]
     log -. reads .-> home["Home screen (future)"]
 
     classDef planned stroke-dasharray: 5 5,opacity:0.7
-    class tasks,learn,goals,home planned
+    class tasks,goals,home planned
 ```
 
 `kind` must be `snake_case` (validated). Use `value` for the headline number (e.g. volume in kg) and `metadata` for extra detail.
 
-## 16. Testing
+## 17. Testing
 
 | What                                         | Where                                               | How                                                                                  |
 | -------------------------------------------- | --------------------------------------------------- | ------------------------------------------------------------------------------------ |
@@ -928,7 +1015,7 @@ npm run test:watch   # re-runs on save
 
 Rule of thumb: **new logic → a domain test; new data function → a data test; new schema version → an upgrade test.**
 
-## 17. Conventions cheat sheet
+## 18. Conventions cheat sheet
 
 | Topic              | Convention                                                                                         |
 | ------------------ | -------------------------------------------------------------------------------------------------- |
@@ -946,7 +1033,7 @@ Rule of thumb: **new logic → a domain test; new data function → a data test;
 | Imports            | Use the `@/` alias for `src/`; relative imports only within a feature                              |
 | Formatting         | Prettier (`npm run format`), single quotes, 100-char lines                                         |
 
-## 18. Glossary
+## 19. Glossary
 
 | Term                      | Meaning                                                                          |
 | ------------------------- | -------------------------------------------------------------------------------- |
@@ -964,7 +1051,7 @@ Rule of thumb: **new logic → a domain test; new data function → a data test;
 | **Activity log**          | Shared table of events that connects modules                                     |
 | **Transient prop**        | A styled-components prop starting with `$`, used for styling only                |
 
-## 19. Troubleshooting
+## 20. Troubleshooting
 
 | Problem                                                                  | Fix                                                                                                                                                                                             |
 | ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

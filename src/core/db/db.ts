@@ -21,6 +21,11 @@ import type {
   DanceVideoRecord,
   MediaFileRecord,
 } from './danceTypes';
+import type {
+  LearningAttemptRecord,
+  LearningCompletionRecord,
+  LearningReviewRecord,
+} from './learningTypes';
 import type { ActivityRecord, SettingRecord } from './types';
 
 export const DB_NAME = 'personal-os';
@@ -53,6 +58,9 @@ export class PersonalOsDb extends Dexie {
   dancePracticeMoves!: Table<DancePracticeMoveRecord, string>;
   danceVideos!: Table<DanceVideoRecord, string>;
   mediaFiles!: Table<MediaFileRecord, string>;
+  learningCompletions!: Table<LearningCompletionRecord, string>;
+  learningAttempts!: Table<LearningAttemptRecord, string>;
+  learningReviews!: Table<LearningReviewRecord, string>;
 
   constructor(name: string = DB_NAME) {
     super(name);
@@ -89,6 +97,13 @@ export class PersonalOsDb extends Dexie {
       dancePracticeMoves: 'id, practiceId, moveId',
       danceVideos: 'id, moveId',
       mediaFiles: 'id',
+    });
+
+    // v5 — Daily Learning progress (the lessons themselves are bundled content).
+    this.version(5).stores({
+      learningCompletions: 'id, topicId, localDate',
+      learningAttempts: 'id, questionId, localDate',
+      learningReviews: 'id, dueOn',
     });
   }
 }

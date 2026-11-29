@@ -10,6 +10,7 @@ export {
   ChevronLeftIcon,
   ChevronRightIcon,
   ClockIcon,
+  CodeIcon,
   CoinIcon,
   DanceIcon,
   DatabaseIcon,

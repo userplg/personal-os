@@ -76,7 +76,7 @@ describe('database upgrade', () => {
 
     const upgraded = new PersonalOsDb(name);
     await upgraded.open();
-    expect(upgraded.verno).toBe(4);
+    expect(upgraded.verno).toBe(5);
     expect(await upgraded.recipes.get('r1')).toMatchObject({ title: 'Curry' });
     expect(await upgraded.danceMoves.count()).toBe(0);
     await upgraded.delete();

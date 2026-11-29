@@ -1,28 +1,23 @@
 import type { RouteObject } from 'react-router';
-import { BranchScreen } from './screens/BranchScreen';
-import { CompareScreen } from './screens/CompareScreen';
-import { DanceHomeScreen } from './screens/DanceHomeScreen';
-import { DanceLayout } from './screens/DanceLayout';
-import { MoveDetailScreen } from './screens/MoveDetailScreen';
-import { MoveFormScreen } from './screens/MoveFormScreen';
-import { PracticeFormScreen } from './screens/PracticeFormScreen';
-import { PracticeHistoryScreen } from './screens/PracticeHistoryScreen';
-import { VideoScreen } from './screens/VideoScreen';
+import { lazyScreens } from '@/core/lib/lazyRoute';
+
+// All breakdance screens load as one chunk, the first time a /dance route opens.
+const screen = lazyScreens(() => import('./screens'));
 
 /** The breakdance module's routes, mounted at /dance by the app shell. */
 export const breakdanceRoutes: RouteObject = {
   path: 'dance',
-  element: <DanceLayout />,
+  lazy: screen('DanceLayout'),
   children: [
-    { index: true, element: <DanceHomeScreen /> },
-    { path: 'branches/:branch', element: <BranchScreen /> },
-    { path: 'moves/new', element: <MoveFormScreen /> },
-    { path: 'moves/:moveId', element: <MoveDetailScreen /> },
-    { path: 'moves/:moveId/edit', element: <MoveFormScreen /> },
-    { path: 'practice', element: <PracticeHistoryScreen /> },
-    { path: 'practice/new', element: <PracticeFormScreen /> },
-    { path: 'practice/:practiceId', element: <PracticeFormScreen /> },
-    { path: 'videos/:videoId', element: <VideoScreen /> },
-    { path: 'compare', element: <CompareScreen /> },
+    { index: true, lazy: screen('DanceHomeScreen') },
+    { path: 'branches/:branch', lazy: screen('BranchScreen') },
+    { path: 'moves/new', lazy: screen('MoveFormScreen') },
+    { path: 'moves/:moveId', lazy: screen('MoveDetailScreen') },
+    { path: 'moves/:moveId/edit', lazy: screen('MoveFormScreen') },
+    { path: 'practice', lazy: screen('PracticeHistoryScreen') },
+    { path: 'practice/new', lazy: screen('PracticeFormScreen') },
+    { path: 'practice/:practiceId', lazy: screen('PracticeFormScreen') },
+    { path: 'videos/:videoId', lazy: screen('VideoScreen') },
+    { path: 'compare', lazy: screen('CompareScreen') },
   ],
 };

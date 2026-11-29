@@ -27,6 +27,8 @@ export const theme = {
     foodSoft: 'rgba(111, 224, 160, 0.15)',
     dance: '#ff6ad5',
     danceSoft: 'rgba(255, 106, 213, 0.15)',
+    learn: '#4cc9f0',
+    learnSoft: 'rgba(76, 201, 240, 0.15)',
     success: '#3ddc97',
     successSoft: 'rgba(61, 220, 151, 0.14)',
     warning: '#ffb547',
@@ -39,10 +41,12 @@ export const theme = {
     gym: 'linear-gradient(135deg, #ff8f3d 0%, #ff4d6d 100%)',
     food: 'linear-gradient(135deg, #a8e063 0%, #12c2a0 100%)',
     dance: 'linear-gradient(135deg, #ff6ad5 0%, #8b5cff 100%)',
+    learn: 'linear-gradient(135deg, #4cc9f0 0%, #4361ee 100%)',
     glow: 'radial-gradient(120% 60% at 50% -10%, rgba(139, 139, 255, 0.18) 0%, rgba(9, 9, 13, 0) 60%)',
   },
   font: {
     family: `-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI Variable', 'Segoe UI', system-ui, Roboto, 'Helvetica Neue', Arial, sans-serif`,
+    mono: `ui-monospace, 'SF Mono', Menlo, 'Cascadia Mono', Consolas, monospace`,
     // rem follows iOS Dynamic Type via -apple-system-body (1rem ≈ 17pt).
     largeTitle: '2rem',
     title1: '1.65rem',
@@ -79,6 +83,7 @@ export const theme = {
     glowGym: '0 10px 32px rgba(255, 90, 90, 0.35)',
     glowFood: '0 10px 32px rgba(18, 194, 160, 0.32)',
     glowDance: '0 10px 32px rgba(214, 92, 255, 0.34)',
+    glowLearn: '0 10px 32px rgba(67, 97, 238, 0.36)',
   },
   blur: 'saturate(180%) blur(24px)',
   layout: {

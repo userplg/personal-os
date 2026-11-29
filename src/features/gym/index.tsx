@@ -1,27 +1,22 @@
 import type { RouteObject } from 'react-router';
-import { AddExerciseScreen } from './screens/AddExerciseScreen';
-import { ExerciseDetailScreen } from './screens/ExerciseDetailScreen';
-import { ExerciseFormScreen } from './screens/ExerciseFormScreen';
-import { ExerciseLibraryScreen } from './screens/ExerciseLibraryScreen';
-import { GymHomeScreen } from './screens/GymHomeScreen';
-import { GymLayout } from './screens/GymLayout';
-import { WorkoutDetailScreen } from './screens/WorkoutDetailScreen';
-import { WorkoutEditScreen } from './screens/WorkoutEditScreen';
-import { WorkoutLogScreen } from './screens/WorkoutLogScreen';
+import { lazyScreens } from '@/core/lib/lazyRoute';
+
+// All gym screens load as one chunk, the first time a /gym route opens.
+const screen = lazyScreens(() => import('./screens'));
 
 /** The gym module's routes, mounted at /gym by the app shell. */
 export const gymRoutes: RouteObject = {
   path: 'gym',
-  element: <GymLayout />,
+  lazy: screen('GymLayout'),
   children: [
-    { index: true, element: <GymHomeScreen /> },
-    { path: 'workouts/:workoutId', element: <WorkoutDetailScreen /> },
-    { path: 'workouts/:workoutId/log', element: <WorkoutLogScreen /> },
-    { path: 'workouts/:workoutId/edit', element: <WorkoutEditScreen /> },
-    { path: 'workouts/:workoutId/add-exercise', element: <AddExerciseScreen /> },
-    { path: 'exercises', element: <ExerciseLibraryScreen /> },
-    { path: 'exercises/new', element: <ExerciseFormScreen /> },
-    { path: 'exercises/:exerciseId', element: <ExerciseDetailScreen /> },
-    { path: 'exercises/:exerciseId/edit', element: <ExerciseFormScreen /> },
+    { index: true, lazy: screen('GymHomeScreen') },
+    { path: 'workouts/:workoutId', lazy: screen('WorkoutDetailScreen') },
+    { path: 'workouts/:workoutId/log', lazy: screen('WorkoutLogScreen') },
+    { path: 'workouts/:workoutId/edit', lazy: screen('WorkoutEditScreen') },
+    { path: 'workouts/:workoutId/add-exercise', lazy: screen('AddExerciseScreen') },
+    { path: 'exercises', lazy: screen('ExerciseLibraryScreen') },
+    { path: 'exercises/new', lazy: screen('ExerciseFormScreen') },
+    { path: 'exercises/:exerciseId', lazy: screen('ExerciseDetailScreen') },
+    { path: 'exercises/:exerciseId/edit', lazy: screen('ExerciseFormScreen') },
   ],
 };
