@@ -226,7 +226,17 @@ dance_notes ( id, skill_id NULL, body, ... )
 
 Videos are files on the device; the database only holds references (via `attachments`).
 
-## 8. Daily Learning (sketch — depends on content decision)
+## 8. Daily Learning (built: Dexie schema v5; the sketch below was the starting design)
+
+> **As built (v1):** lessons and questions are **bundled content** in `src/features/learning/content`, not tables. Three progress tables:
+>
+> | Table                 | Key fields                                                                            | Notes                                                           |
+> | --------------------- | ------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+> | `learningCompletions` | topicId, localDate, completedAt, correct, total                                       | One per finished lesson; drives the streak and "today's lesson" |
+> | `learningAttempts`    | questionId, topicId, localDate, answeredAt, choice, correct, mode (`lesson`/`review`) | Every answer; accuracy stats                                    |
+> | `learningReviews`     | id = questionId, topicId, box (1–5), dueOn, lastAnsweredAt                            | Leitner spaced review; indexed by `dueOn`                       |
+>
+> Differences from the sketch: content isn't stored in the database at all, reviews are per question (not per topic) and use Leitner boxes rather than SM-2, and there's no separate daily table.
 
 ```sql
 learning_topics ( id, slug UNIQUE, track /* java|se|… */, title, difficulty, content_md TEXT,

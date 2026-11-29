@@ -13,10 +13,11 @@ export default defineConfig({
     __APP_VERSION__: JSON.stringify(pkg.version),
   },
   build: {
-    // The whole app is precached by the service worker on first visit, so one
-    // ~600 KB bundle (~185 KB gzipped) costs nothing after install. Revisit with
-    // route-level code splitting if it grows past this.
-    chunkSizeWarningLimit: 700,
+    // Each feature's screens are their own chunk (route-level `lazy`, see
+    // src/core/lib/lazyRoute.ts); the main bundle is the app shell, ~380 KB
+    // (~120 KB gzipped). Everything is still precached by the service worker.
+    // A warning here means something large slipped into the shell.
+    chunkSizeWarningLimit: 500,
   },
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },

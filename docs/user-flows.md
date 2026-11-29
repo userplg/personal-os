@@ -13,15 +13,16 @@
 6. [Exercise library and custom exercises](#6-exercise-library-and-custom-exercises)
 7. [Meal prep](#7-meal-prep)
 8. [Breakdance](#8-breakdance)
-9. [Settings and data export](#9-settings-and-data-export)
-10. [Install and updates](#10-install-and-updates)
-11. [Lifecycles (state diagrams)](#11-lifecycles-state-diagrams)
+9. [Daily learning](#9-daily-learning)
+10. [Settings and data export](#10-settings-and-data-export)
+11. [Install and updates](#11-install-and-updates)
+12. [Lifecycles (state diagrams)](#12-lifecycles-state-diagrams)
 
 ---
 
 ## 1. Screen map
 
-Every screen and how you get between them. The tab bar (Gym, Food, Dance, Settings) is always visible.
+Every screen and how you get between them. The tab bar (Gym, Food, Dance, Learn, Settings) is always visible.
 
 ```mermaid
 flowchart TD
@@ -29,6 +30,7 @@ flowchart TD
         GymTab(("Gym"))
         FoodTab(("Food"))
         DanceTab(("Dance"))
+        LearnTab(("Learn"))
         SetTab(("Settings"))
     end
 
@@ -43,6 +45,12 @@ flowchart TD
     Book -- "row" --> Recipe["Recipe<br/>/food/recipes/:id"]
     Recipe -- "Edit" --> RecipeEdit["Edit recipe"]
     SetTab --> Settings["Settings<br/>/settings"]
+    LearnTab --> LHome["Learn<br/>/learn"]
+    LHome -- "Today's lesson" --> Lesson["Lesson + quiz<br/>/learn/topics/:id"]
+    LHome -- "Review" --> Review["Review<br/>/learn/review"]
+    LHome -- "All lessons" --> Topics["All lessons<br/>/learn/topics"]
+    Topics -- "any lesson" --> Lesson
+    Lesson -- "Review due questions" --> Review
     DanceTab --> DHome["Breakdance<br/>/dance"]
     DHome -- "a branch" --> Branch["Branch tree<br/>/dance/branches/:branch"]
     DHome -- "Practise next row" --> Move["Move<br/>/dance/moves/:id"]
@@ -81,7 +89,7 @@ flowchart TD
     ExDetail -- "Hide exercise" --> Library
 
     classDef main fill:#2a2a3a,stroke:#8b8bff,color:#fff
-    class Home,Log,Detail,Planner,Shop,DHome,Branch,Move main
+    class Home,Log,Detail,Planner,Shop,DHome,Branch,Move,LHome,Lesson main
 ```
 
 ## 2. Logging a workout
@@ -319,7 +327,47 @@ flowchart TD
 
 Videos never leave the phone and are not part of the JSON export.
 
-## 9. Settings and data export
+## 9. Daily learning
+
+### A day's lesson
+
+```mermaid
+flowchart TD
+    open([Open the Learn tab]) --> home["Streak, today's lesson,<br/>reviews due, lessons done, accuracy"]
+    home --> today["Today's lesson: the next one you haven't done<br/>(or the one you did today)"]
+    today --> read["Read: about 5 minutes, with code examples"]
+    read --> quiz["Quiz: 3 questions, one at a time<br/>multiple choice · predict the output · spot the bug"]
+    quiz --> answer["Tap an answer → right/wrong + explanation<br/>recordAnswer() saves it straight away"]
+    answer --> more{More questions?}
+    more -- yes --> quiz
+    more -- no --> result["Score, completeLesson()<br/>streak +1 for today"]
+    result --> rev{Questions due?}
+    rev -- yes --> review["Review due questions"]
+    rev -- no --> back([Back to Learn])
+```
+
+### Spaced review
+
+```mermaid
+stateDiagram-v2
+    [*] --> Box2: first answer right
+    [*] --> Box1: first answer wrong
+    Box1 --> Box2: right (due in 3 days)
+    Box2 --> Box3: right (7 days)
+    Box3 --> Box4: right (14 days)
+    Box4 --> Box5: right (30 days)
+    Box5 --> Box5: right (30 days)
+    Box2 --> Box1: wrong
+    Box3 --> Box1: wrong
+    Box4 --> Box1: wrong
+    Box5 --> Box1: wrong
+    note right of Box1: Due tomorrow. Review shows up to 10 due questions, most overdue first.
+```
+
+- You can open any lesson early from **All lessons**; finishing it counts for today's streak.
+- When all 30 are done, the lesson you finished longest ago comes round again.
+
+## 10. Settings and data export
 
 ```mermaid
 flowchart TD
@@ -338,7 +386,7 @@ flowchart TD
     dl --> okmsg
 ```
 
-## 10. Install and updates
+## 11. Install and updates
 
 ```mermaid
 sequenceDiagram
@@ -365,7 +413,7 @@ sequenceDiagram
     A->>SW: activate new version → reload
 ```
 
-## 11. Lifecycles (state diagrams)
+## 12. Lifecycles (state diagrams)
 
 ### Workout
 

@@ -38,3 +38,10 @@ export type {
   MediaFileRecord,
 } from './danceTypes';
 export { DANCE_BRANCHES, DANCE_LEVELS, DANCE_VIDEO_KINDS, UNLOCK_LEVEL } from './danceTypes';
+export type {
+  LearningAttemptRecord,
+  LearningCompletionRecord,
+  LearningMode,
+  LearningReviewRecord,
+} from './learningTypes';
+export { LEARNING_MODES } from './learningTypes';

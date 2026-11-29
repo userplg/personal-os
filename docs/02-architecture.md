@@ -136,7 +136,9 @@ All reminders are sent by a Cloudflare Worker on a cron schedule via Web Push (V
 - Content Security Policy via Cloudflare Pages `_headers` (strict `default-src 'self'`).
 - Server secrets (VAPID private key, etc.) only as Worker secrets.
 
-## 9. AI-generated learning content (Phase 7, Proposed)
+## 9. AI-generated learning content (Phase 7)
+
+> **Built (v1):** a 30-lesson Java pack written by Claude in a development session and committed in `src/features/learning/content/java` (decision 23). The generator script below is still the plan for adding more packs.
 
 Generated **ahead of time on your computer** by a script (`tools/learning-content/`) using your own API key from a local `.env`, validated with Zod, skimmed by you, committed as versioned content packs and bundled with the app. No API key ever ships in the app.
 

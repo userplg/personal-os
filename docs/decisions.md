@@ -26,6 +26,8 @@ Lightweight architecture decision records. Status: `Proposed` → `Accepted` / `
 | 20  | **Dark theme only**; light/dark setting removed                                                                       | Accepted                                          | 2026-11-28 |
 | 21  | **Food v1 (meal prep)**: recipes, weekly plan (lunch & dinner × main & dessert), shopping list computed from the plan | Accepted                                          | 2026-11-28 |
 | 22  | **Breakdance v1**: skill tree (levels 0–5, unlock at 3), practice log, device-only videos with side-by-side compare   | Accepted                                          | 2026-11-29 |
+| 23  | **Daily Learning v1**: 30 bundled Java lessons (experienced level), 3-question quizzes, Leitner spaced review, streak | Accepted                                          | 2026-11-29 |
+| 24  | **Route-level code splitting**: each feature is a lazily loaded chunk; the main bundle is the app shell               | Accepted                                          | 2026-11-29 |
 
 ---
 
@@ -88,6 +90,32 @@ Lightweight architecture decision records. Status: `Proposed` → `Accepted` / `
 - **Videos are stored on the phone** as Blobs in a separate `mediaFiles` table, with a JPEG thumbnail made on the device. Lists only load thumbnails. Clips over 300 MB are refused. `mediaFiles` is left out of the JSON export (too big). Cloud video storage stays postponed.
 - **Deleting a clip empties its stored file immediately** (records are still soft-deleted). This is the one exception to "nothing is hard-deleted", because video files are large and device-only.
 - **Compare = two clips stacked**, played together with a start point each; slow motion at ¼× and ½×, frame steps. Overlay and synced annotations are left for later.
+
+### 23. Daily Learning v1
+
+**Context:** you asked to start Daily Learning for software engineering / Java. Agreed scope: a starter pack written now (no API key), experienced level, Java language topics, and a daily session of lesson + quiz + spaced review.
+
+**Decisions:**
+
+- **Lessons are bundled code, not database rows.** The 30 lessons live in `src/features/learning/content/java`; only progress is stored (Dexie v5). Content updates can never overwrite progress. Progress uses permanent string ids.
+- **The starter pack was written by Claude in this session**, which still counts as AI-generated content per decision Q9, without needing an API key or a generator script. A script using your own key (architecture §9) can add packs later.
+- **All questions are multiple choice**, in three styles: plain question, predict the output, spot the bug. No code is run (a Java sandbox stays out of scope). Options are shuffled per question with a fixed seed.
+- **Leitner boxes (1–5; 1, 3, 7, 14, 30 days)** for spaced review instead of SM-2: simple, predictable, and good enough for a few hundred questions.
+- **Today's lesson** is the next unfinished one in order; lessons can also be opened early. The streak counts days with at least one finished lesson.
+- **The lessons are a separate code chunk** loaded on demand, so the main bundle doesn't grow; the service worker still precaches it.
+- Every lesson and question is checked by `content.test.ts` (ids, answers, options, code fences).
+
+### 24. Route-level code splitting
+
+**Context:** with four feature modules the main bundle reached ~708 KB, past the 700 KB warning limit, which was set with a note to split by route once it grew past it.
+
+**Decisions:**
+
+- Each feature re-exports its screens from `screens/index.ts`; its routes use React Router `lazy` through `lazyScreens()` (`core/lib/lazyRoute.ts`), so one dynamic import makes one chunk per feature.
+- The main bundle is now the app shell only: ~383 KB (~122 KB gzipped). Feature chunks are 20–65 KB each.
+- The service worker still precaches every chunk, so the app stays fully offline after install; the split only shrinks what the first load parses.
+- `HydrateFallback` on the root route shows a blank dark screen while the first chunk loads (no spinner: it would only flash).
+- The warning limit drops to 500 KB, so a large dependency slipping into the shell is noticed.
 
 ### 2, 5–7, 10, 12, 13
 

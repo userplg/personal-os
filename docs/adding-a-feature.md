@@ -247,12 +247,13 @@ flowchart TD
    ├─ data/              writes, queries.ts, hooks.ts + data.test.ts
    ├─ components/
    └─ screens/
+      └─ index.ts        re-exports every screen (the feature's lazy chunk)
    ```
 4. **Domain logic first**, with tests (e.g. "next occurrence of a recurring task").
 5. **Data functions**, with tests using `createTestDb()`. Use `newRecordBase()` for new records and soft deletes. Call `recordActivity(database, { module: 'tasks', kind: 'task_completed', … })` for events other modules may care about.
 6. **Hooks** in `data/hooks.ts` wrapping your queries with `useLiveQuery`.
 7. **Screens:** start each with `<Screen title="Tasks">` and build from `ui/` parts (`ListSection`, `ListRow`, `Button`, `StatGrid`, `EmptyState`).
-8. **Routes:** export `tasksRoutes` from `index.tsx` and add it next to `gymRoutes` in `src/app/router.tsx`.
+8. **Routes:** re-export every screen from `screens/index.ts`. In `index.tsx`, create `const screen = lazyScreens(() => import('./screens'));` (from `@/core/lib/lazyRoute`), give each route `lazy: screen('TasksHomeScreen')` instead of an `element`, export `tasksRoutes`, and add it next to `gymRoutes` in `src/app/router.tsx`. Never import a screen statically from `index.tsx`, or the feature lands back in the main bundle.
 9. **Tab:** add `{ to: '/tasks', label: 'Tasks', icon: … }` to `TABS` in `src/app/TabLayout.tsx`. Add the icon to `ui/icons.tsx` and export it from `ui/index.ts`.
 10. **Accent colour (optional):** add e.g. `tasks` and `tasksSoft` to `theme.colors` in `ui/theme.ts`.
 11. **Docs:** module README, a line in the folder map and diagrams in [developer-guide.md](developer-guide.md), flows in [user-flows.md](user-flows.md), and a roadmap status update.

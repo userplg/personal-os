@@ -4,18 +4,18 @@
 
 ## 1. Phases
 
-| Phase | Name                        | Outcome                                                                                                            |
-| ----- | --------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| **0** | **Foundations / POC**       | Installable, offline PWA shell on your iPhone and PC; local DB; settings; export                                   |
-| **1** | **MVP — Gym Logger**        | You log every real workout in the app                                                                              |
-| 2     | Accounts & Sync             | Login, sync via Cloudflare Worker + D1; data shared between iPhone and PC and backed up                            |
-| 3     | Reminders                   | Web push: daily learning, grocery reminder, streak protection                                                      |
-| 4     | Tasks & Habits              | To-dos, recurring tasks, habits (recurrence and habits placement decided here, Q12)                                |
-| 5     | Food                        | **v1 built 2026-11-28 (brought forward):** recipes → weekly plan → shopping list. Next: freezer, budget, macros    |
-| 6     | Goals & Progress + **Home** | Goals linked to module metrics; Home screen with all progress                                                      |
-| 7     | Daily Learning              | AI-generated content packs, daily topic, quizzes, spaced review, streaks                                           |
-| 8     | Breakdance                  | **v1 built 2026-11-29 (brought forward):** editable starter tree, practice log, local video & side-by-side compare |
-| 9     | Polish & wide screens       | Desktop sidebar layout, accessibility audit, performance                                                           |
+| Phase | Name                        | Outcome                                                                                                                            |
+| ----- | --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| **0** | **Foundations / POC**       | Installable, offline PWA shell on your iPhone and PC; local DB; settings; export                                                   |
+| **1** | **MVP — Gym Logger**        | You log every real workout in the app                                                                                              |
+| 2     | Accounts & Sync             | Login, sync via Cloudflare Worker + D1; data shared between iPhone and PC and backed up                                            |
+| 3     | Reminders                   | Web push: daily learning, grocery reminder, streak protection                                                                      |
+| 4     | Tasks & Habits              | To-dos, recurring tasks, habits (recurrence and habits placement decided here, Q12)                                                |
+| 5     | Food                        | **v1 built 2026-11-28 (brought forward):** recipes → weekly plan → shopping list. Next: freezer, budget, macros                    |
+| 6     | Goals & Progress + **Home** | Goals linked to module metrics; Home screen with all progress                                                                      |
+| 7     | Daily Learning              | **v1 built 2026-11-29 (brought forward):** 30 Java lessons, daily quiz, spaced review, streak. Next: more tracks, generator script |
+| 8     | Breakdance                  | **v1 built 2026-11-29 (brought forward):** editable starter tree, practice log, local video & side-by-side compare                 |
+| 9     | Polish & wide screens       | Desktop sidebar layout, accessibility audit, performance                                                                           |
 
 Each phase ends with: agreed scope → implementation → tests → deploy → device checklist on iPhone and PC → doc update.
 

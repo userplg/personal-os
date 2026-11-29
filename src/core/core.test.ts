@@ -18,7 +18,7 @@ afterEach(async () => {
 
 describe('database', () => {
   it('opens at the current schema version with all tables', () => {
-    expect(database.verno).toBe(4);
+    expect(database.verno).toBe(5);
     expect(database.tables.map((table) => table.name).sort()).toEqual([
       'activityLog',
       'danceLevelChanges',
@@ -28,6 +28,9 @@ describe('database', () => {
       'danceVideos',
       'exercises',
       'ingredients',
+      'learningAttempts',
+      'learningCompletions',
+      'learningReviews',
       'mealPlanEntries',
       'mediaFiles',
       'recipeIngredients',
@@ -110,7 +113,7 @@ describe('export', () => {
 
     expect(data.app).toBe('personal-os');
     expect(data.appVersion).toBe('9.9.9');
-    expect(data.schemaVersion).toBe(4);
+    expect(data.schemaVersion).toBe(5);
     expect(Object.keys(data.tables)).toEqual(
       expect.arrayContaining(['activityLog', 'settings', 'workouts', 'sets']),
     );
