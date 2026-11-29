@@ -28,6 +28,7 @@ Lightweight architecture decision records. Status: `Proposed` → `Accepted` / `
 | 22  | **Breakdance v1**: skill tree (levels 0–5, unlock at 3), practice log, device-only videos with side-by-side compare   | Accepted                                          | 2026-11-29 |
 | 23  | **Daily Learning v1**: 30 bundled Java lessons (experienced level), 3-question quizzes, Leitner spaced review, streak | Accepted                                          | 2026-11-29 |
 | 24  | **Route-level code splitting**: each feature is a lazily loaded chunk; the main bundle is the app shell               | Accepted                                          | 2026-11-29 |
+| 25  | **Home screen**: today's summary card per module; Home replaces the Settings tab (gear button); Goals stays separate  | Accepted                                          | 2026-11-29 |
 
 ---
 
@@ -116,6 +117,17 @@ Lightweight architecture decision records. Status: `Proposed` → `Accepted` / `
 - The service worker still precaches every chunk, so the app stays fully offline after install; the split only shrinks what the first load parses.
 - `HydrateFallback` on the root route shows a blank dark screen while the first chunk loads (no spinner: it would only flash).
 - The warning limit drops to 500 KB, so a large dependency slipping into the shell is noticed.
+
+### 25. Home screen
+
+**Context:** you asked for a home page. Agreed scope: a "today" summary per module with no new data, Home replacing the Settings tab, and Goals (the other half of Phase 6) left for later.
+
+**Decisions:**
+
+- **`/` is Home** instead of a redirect to Gym. Tabs: Home, Gym, Food, Dance, Learn. Settings opens from a gear button on Home and its back button returns there. The tab bar stays at five, so a sixth module will need a decision (Home as the hub for less-used modules, or a "More" tab).
+- **Each module writes its own card.** A module's `today.ts` exports a pure `summarise…Today()` and a `use…Today()` live hook returning a `TodaySummary` (`core/lib/today.ts`). Home only lays out the cards, so wording and logic stay with the module that owns the data.
+- **`@/features/<name>/today` is a second public entry**, allowed by the lint boundary rule. Exporting the hook from the module index would pull module data code into the app shell, because the router imports every index (measured: 383 KB → 521 KB). Through the separate entry it only lands in the Home chunk.
+- **No new tables and no schema change.** Seeding still happens in the module layouts; the dance card handles a tree that hasn't been opened yet.
 
 ### 2, 5–7, 10, 12, 13
 

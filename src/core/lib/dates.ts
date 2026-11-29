@@ -47,3 +47,16 @@ export function startOfWeek(value: LocalDate, weekStart: WeekStart): LocalDate {
   const offset = weekStart === 'monday' ? (dayOfWeek + 6) % 7 : dayOfWeek;
   return addDays(value, -offset);
 }
+
+const shortDayFormat = new Intl.DateTimeFormat('en-GB', {
+  weekday: 'short',
+  day: 'numeric',
+  month: 'short',
+});
+
+/** "today", "yesterday", or a short date such as "Mon 24 Nov". */
+export function formatRelativeDay(value: LocalDate, today: LocalDate): string {
+  if (value === today) return 'today';
+  if (value === addDays(today, -1)) return 'yesterday';
+  return shortDayFormat.format(parseLocalDate(value));
+}

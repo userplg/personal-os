@@ -12,7 +12,7 @@
 | 3     | Reminders                   | Web push: daily learning, grocery reminder, streak protection                                                                      |
 | 4     | Tasks & Habits              | To-dos, recurring tasks, habits (recurrence and habits placement decided here, Q12)                                                |
 | 5     | Food                        | **v1 built 2026-11-28 (brought forward):** recipes → weekly plan → shopping list. Next: freezer, budget, macros                    |
-| 6     | Goals & Progress + **Home** | Goals linked to module metrics; Home screen with all progress                                                                      |
+| 6     | Goals & Progress + **Home** | **Home built 2026-11-29 (brought forward):** today card per module, Settings behind a gear. Next: goals linked to module metrics   |
 | 7     | Daily Learning              | **v1 built 2026-11-29 (brought forward):** 30 Java lessons, daily quiz, spaced review, streak. Next: more tracks, generator script |
 | 8     | Breakdance                  | **v1 built 2026-11-29 (brought forward):** editable starter tree, practice log, local video & side-by-side compare                 |
 | 9     | Polish & wide screens       | Desktop sidebar layout, accessibility audit, performance                                                                           |

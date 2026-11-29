@@ -6,6 +6,8 @@ export interface TabItem {
   to: string;
   label: string;
   icon: ReactNode;
+  /** Active only on an exact match (for the "/" tab). */
+  end?: boolean;
 }
 
 /** A floating, frosted tab bar. */
@@ -13,7 +15,7 @@ export function TabBar({ items }: { items: readonly TabItem[] }) {
   return (
     <Bar aria-label="Main">
       {items.map((item) => (
-        <Tab key={item.to} to={item.to}>
+        <Tab key={item.to} to={item.to} end={item.end}>
           {item.icon}
           <span>{item.label}</span>
         </Tab>

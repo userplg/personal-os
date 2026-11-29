@@ -2,7 +2,7 @@
 
 An iOS-first personal operating system: separate but connected modules for **Food**, **Gym**, **Breakdance**, **Daily Learning**, **Tasks** and **Goals & Progress**.
 
-> **Status:** Gym Logger v1, Food (meal prep) v1, Breakdance v1 and Daily Learning v1 built and in testing. An installable, offline-first PWA for the iPhone Home Screen and Windows.
+> **Status:** Home, Gym Logger v1, Food (meal prep) v1, Breakdance v1 and Daily Learning v1 built and in testing. An installable, offline-first PWA for the iPhone Home Screen and Windows.
 
 ## For developers: start here
 

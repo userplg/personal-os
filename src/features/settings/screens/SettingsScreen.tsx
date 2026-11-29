@@ -74,7 +74,7 @@ export function SettingsScreen() {
   );
 
   return (
-    <Screen title="Settings">
+    <Screen title="Settings" largeTitle={false} backTo="/" backLabel="Home">
       <ListSection header="Units">
         <ListRow
           leading={badge(<ScaleIcon size={18} />, theme.colors.gym, theme.colors.gymSoft)}
