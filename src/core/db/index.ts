@@ -26,3 +26,15 @@ export type {
   Unit,
 } from './foodTypes';
 export { AISLES, COURSES, MEAL_SLOTS, UNITS } from './foodTypes';
+export type {
+  DanceBranch,
+  DanceLevel,
+  DanceLevelChangeRecord,
+  DanceMoveRecord,
+  DancePracticeMoveRecord,
+  DancePracticeRecord,
+  DanceVideoKind,
+  DanceVideoRecord,
+  MediaFileRecord,
+} from './danceTypes';
+export { DANCE_BRANCHES, DANCE_LEVELS, DANCE_VIDEO_KINDS, UNLOCK_LEVEL } from './danceTypes';

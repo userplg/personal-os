@@ -18,12 +18,18 @@ afterEach(async () => {
 
 describe('database', () => {
   it('opens at the current schema version with all tables', () => {
-    expect(database.verno).toBe(3);
+    expect(database.verno).toBe(4);
     expect(database.tables.map((table) => table.name).sort()).toEqual([
       'activityLog',
+      'danceLevelChanges',
+      'danceMoves',
+      'dancePracticeMoves',
+      'dancePractices',
+      'danceVideos',
       'exercises',
       'ingredients',
       'mealPlanEntries',
+      'mediaFiles',
       'recipeIngredients',
       'recipes',
       'sets',
@@ -104,13 +110,15 @@ describe('export', () => {
 
     expect(data.app).toBe('personal-os');
     expect(data.appVersion).toBe('9.9.9');
-    expect(data.schemaVersion).toBe(3);
+    expect(data.schemaVersion).toBe(4);
     expect(Object.keys(data.tables)).toEqual(
       expect.arrayContaining(['activityLog', 'settings', 'workouts', 'sets']),
     );
     expect(data.tables.settings).toHaveLength(1);
     expect(data.tables.activityLog).toHaveLength(1);
     expect(() => JSON.parse(JSON.stringify(data))).not.toThrow();
+    expect(Object.keys(data.tables)).toContain('danceVideos');
+    expect(Object.keys(data.tables)).not.toContain('mediaFiles');
   });
 
   it('names files by local date', () => {

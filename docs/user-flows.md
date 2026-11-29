@@ -12,21 +12,23 @@
 5. [Reviewing and editing past workouts](#5-reviewing-and-editing-past-workouts)
 6. [Exercise library and custom exercises](#6-exercise-library-and-custom-exercises)
 7. [Meal prep](#7-meal-prep)
-8. [Settings and data export](#8-settings-and-data-export)
-9. [Install and updates](#9-install-and-updates)
-10. [Lifecycles (state diagrams)](#10-lifecycles-state-diagrams)
+8. [Breakdance](#8-breakdance)
+9. [Settings and data export](#9-settings-and-data-export)
+10. [Install and updates](#10-install-and-updates)
+11. [Lifecycles (state diagrams)](#11-lifecycles-state-diagrams)
 
 ---
 
 ## 1. Screen map
 
-Every screen and how you get between them. The tab bar (Gym, Settings) is always visible.
+Every screen and how you get between them. The tab bar (Gym, Food, Dance, Settings) is always visible.
 
 ```mermaid
 flowchart TD
     subgraph tabs["Tab bar"]
         GymTab(("Gym"))
         FoodTab(("Food"))
+        DanceTab(("Dance"))
         SetTab(("Settings"))
     end
 
@@ -41,6 +43,16 @@ flowchart TD
     Book -- "row" --> Recipe["Recipe<br/>/food/recipes/:id"]
     Recipe -- "Edit" --> RecipeEdit["Edit recipe"]
     SetTab --> Settings["Settings<br/>/settings"]
+    DanceTab --> DHome["Breakdance<br/>/dance"]
+    DHome -- "a branch" --> Branch["Branch tree<br/>/dance/branches/:branch"]
+    DHome -- "Practise next row" --> Move["Move<br/>/dance/moves/:id"]
+    Branch -- "a move" --> Move
+    Branch -- "+" --> MoveNew["New move"]
+    Move -- "a clip" --> Clip["Video<br/>/dance/videos/:id"]
+    Move -- "Compare" --> Compare["Compare<br/>/dance/compare"]
+    Clip -- "Compare with" --> Compare
+    DHome -- "Log practice" --> Practice["Log practice<br/>/dance/practice/new"]
+    Move -- "Log practice" --> Practice
 
     Home -- "Start workout" --> Log["Log workout<br/>/gym/workouts/:id/log"]
     Home -- "Resume (live card)" --> Log
@@ -69,7 +81,7 @@ flowchart TD
     ExDetail -- "Hide exercise" --> Library
 
     classDef main fill:#2a2a3a,stroke:#8b8bff,color:#fff
-    class Home,Log,Detail,Planner,Shop main
+    class Home,Log,Detail,Planner,Shop,DHome,Branch,Move main
 ```
 
 ## 2. Logging a workout
@@ -249,7 +261,65 @@ stateDiagram-v2
     note right of Planned: One entry per day + slot + course. Recipe meals add their scaled ingredients to the shopping list.
 ```
 
-## 8. Settings and data export
+## 8. Breakdance
+
+### Working through the tree
+
+```mermaid
+flowchart TD
+    open([Open the Dance tab]) --> home["Home: moves clean, this week's practice,<br/>Practise next, the five branches"]
+    home --> branch["Open a branch<br/>moves in tree order, locked ones greyed out"]
+    branch --> move["Open a move"]
+    home -- "Practise next" --> move
+    move --> rate["Tap a level 0–5<br/>setMoveLevel(): saves + records the change"]
+    rate --> clean{Level 3 or more?}
+    clean -- yes --> unlock["Moves that need it unlock<br/>(if their other prerequisites are clean too)"]
+    clean -- no --> keep["Keep practising"]
+    move --> edit["Edit: rename, change branch,<br/>set which moves come first"]
+    branch --> add["+ New move<br/>createMove(): end of the branch, level 0"]
+```
+
+| Level | Name          | Meaning                                          |
+| ----- | ------------- | ------------------------------------------------ |
+| 0     | Not started   | Not tried yet                                    |
+| 1     | Learning      | Working on the basics                            |
+| 2     | Getting there | Can do it slowly or with help                    |
+| 3     | Clean         | Clean on its own: **unlocks the moves after it** |
+| 4     | Confident     | Confident in a round                             |
+| 5     | Battle-ready  | Ready for a battle, any time                     |
+
+### Logging practice
+
+```mermaid
+flowchart TD
+    start([Log practice<br/>from Home or a move]) --> when["Date (today) and time (30 min, ±5)"]
+    when --> pick["Add moves: suggested first,<br/>then by branch, or search"]
+    pick --> bump["Raise a move's level<br/>if it went better today"]
+    bump --> notes["Notes (optional)"]
+    notes --> save["Save → savePractice()<br/>session + moves + level changes,<br/>activity: practice_logged"]
+    save --> back([Back where you started])
+```
+
+Tapping a session in Recent practice or the Practice log opens the same form to edit or delete it.
+
+### Recording and comparing
+
+```mermaid
+flowchart TD
+    move([A move]) --> add{Add a clip}
+    add -- "Add my attempt" --> picker["iPhone picker:<br/>Take Video, Photo Library or Files"]
+    add -- "Add a reference clip" --> picker
+    picker --> store["Length + thumbnail read on the phone,<br/>clip stored on this device (max 300 MB)"]
+    store --> grid["Shown in the move's Videos grid"]
+    grid --> play["Tap: player with ¼× ½× 1× speed,<br/>type, notes, delete"]
+    grid --> cmp["Compare side by side<br/>newest attempt vs newest reference"]
+    cmp --> align["Pause, nudge each clip to the same moment,<br/>tap Start here on both"]
+    align --> both["Play both in step, frame by frame or slowed down"]
+```
+
+Videos never leave the phone and are not part of the JSON export.
+
+## 9. Settings and data export
 
 ```mermaid
 flowchart TD
@@ -268,7 +338,7 @@ flowchart TD
     dl --> okmsg
 ```
 
-## 9. Install and updates
+## 10. Install and updates
 
 ```mermaid
 sequenceDiagram
@@ -295,7 +365,7 @@ sequenceDiagram
     A->>SW: activate new version → reload
 ```
 
-## 10. Lifecycles (state diagrams)
+## 11. Lifecycles (state diagrams)
 
 ### Workout
 

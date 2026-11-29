@@ -81,7 +81,7 @@ describe('database upgrade', () => {
 
     const upgraded = new PersonalOsDb(name);
     await upgraded.open();
-    expect(upgraded.verno).toBe(3);
+    expect(upgraded.verno).toBe(4);
     expect(await upgraded.settings.get('weightUnit')).toMatchObject({ value: 'lb' });
     expect(await upgraded.exercises.count()).toBe(0);
     await upgraded.delete();

@@ -1,4 +1,5 @@
 import { createBrowserRouter, Navigate } from 'react-router';
+import { breakdanceRoutes } from '@/features/breakdance';
 import { foodRoutes } from '@/features/food';
 import { gymRoutes } from '@/features/gym';
 import { SettingsScreen } from '@/features/settings';
@@ -14,6 +15,7 @@ export const router = createBrowserRouter([
       { index: true, element: <Navigate to="/gym" replace /> },
       gymRoutes,
       foodRoutes,
+      breakdanceRoutes,
       { path: 'settings', element: <SettingsScreen /> },
       { path: '*', element: <Navigate to="/gym" replace /> },
     ],

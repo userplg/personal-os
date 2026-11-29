@@ -13,12 +13,19 @@ export interface DataExport {
   tables: Record<string, unknown[]>;
 }
 
-/** Collects every table into a single JSON-serialisable object. */
+/**
+ * Tables left out of the export: video files are far too large for a JSON file.
+ * Their metadata (e.g. `danceVideos`) is still exported.
+ */
+export const TABLES_NOT_EXPORTED: readonly string[] = ['mediaFiles'];
+
+/** Collects every table (except device-only files) into a single JSON-serialisable object. */
 export async function buildExport(database: PersonalOsDb, appVersion: string): Promise<DataExport> {
   if (!database.isOpen()) await database.open();
   const tables: Record<string, unknown[]> = {};
-  await database.transaction('r', database.tables, async () => {
-    for (const table of database.tables) {
+  const exported = database.tables.filter((table) => !TABLES_NOT_EXPORTED.includes(table.name));
+  await database.transaction('r', exported, async () => {
+    for (const table of exported) {
       tables[table.name] = await table.toArray();
     }
   });
