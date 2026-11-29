@@ -211,3 +211,49 @@ export function ChevronRightIcon(props: IconProps) {
     </Svg>
   );
 }
+
+/** A dancer mid-move (breakdance tab). */
+export function DanceIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <circle cx="14" cy="4" r="2" />
+      <path d="M8 9.5 11.5 8l4 1.5 3 3" />
+      <path d="m11.5 8-1 6 4 2.5L16 21" />
+      <path d="m10.5 14-3.5 2-2.5 4" />
+    </Svg>
+  );
+}
+
+export function LockIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <rect x="5" y="11" width="14" height="10" rx="2" />
+      <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+    </Svg>
+  );
+}
+
+export function PlayIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path d="M7 4.5v15l12-7.5-12-7.5Z" fill="currentColor" />
+    </Svg>
+  );
+}
+
+export function PauseIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path d="M8 5v14M16 5v14" strokeWidth={3} />
+    </Svg>
+  );
+}
+
+export function VideoIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <rect x="3" y="6" width="13" height="12" rx="2" />
+      <path d="m16 10 5-3v10l-5-3" />
+    </Svg>
+  );
+}

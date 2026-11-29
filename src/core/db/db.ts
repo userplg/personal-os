@@ -13,6 +13,14 @@ import type {
   ShoppingCheckRecord,
   ShoppingItemRecord,
 } from './foodTypes';
+import type {
+  DanceLevelChangeRecord,
+  DanceMoveRecord,
+  DancePracticeMoveRecord,
+  DancePracticeRecord,
+  DanceVideoRecord,
+  MediaFileRecord,
+} from './danceTypes';
 import type { ActivityRecord, SettingRecord } from './types';
 
 export const DB_NAME = 'personal-os';
@@ -39,6 +47,12 @@ export class PersonalOsDb extends Dexie {
   mealPlanEntries!: Table<MealPlanEntryRecord, string>;
   shoppingItems!: Table<ShoppingItemRecord, string>;
   shoppingChecks!: Table<ShoppingCheckRecord, string>;
+  danceMoves!: Table<DanceMoveRecord, string>;
+  danceLevelChanges!: Table<DanceLevelChangeRecord, string>;
+  dancePractices!: Table<DancePracticeRecord, string>;
+  dancePracticeMoves!: Table<DancePracticeMoveRecord, string>;
+  danceVideos!: Table<DanceVideoRecord, string>;
+  mediaFiles!: Table<MediaFileRecord, string>;
 
   constructor(name: string = DB_NAME) {
     super(name);
@@ -65,6 +79,16 @@ export class PersonalOsDb extends Dexie {
       mealPlanEntries: 'id, localDate',
       shoppingItems: 'id, weekStart',
       shoppingChecks: 'id, weekStart',
+    });
+
+    // v4 — Breakdance: skill tree, practice log, videos; device-only media files.
+    this.version(4).stores({
+      danceMoves: 'id, branch',
+      danceLevelChanges: 'id, moveId, occurredAt',
+      dancePractices: 'id, localDate',
+      dancePracticeMoves: 'id, practiceId, moveId',
+      danceVideos: 'id, moveId',
+      mediaFiles: 'id',
     });
   }
 }

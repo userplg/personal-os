@@ -196,7 +196,20 @@ goal_checkins ( id, goal_id, occurred_at, value REAL, note, ... )  -- manual pro
 
 Each module exposes a small set of named metrics (e.g. `gym.e1rm(exerciseId)`, `tasks.habit_streak(habitId)`, `learning.topics_completed`) through its public API, so Goals never reads module tables directly.
 
-## 7. Breakdance (sketch)
+## 7. Breakdance (built: Dexie schema v4; the sketch below was the starting design)
+
+> **As built (v1):** six tables.
+>
+> | Table                | Key fields                                                                                                   | Notes                                                               |
+> | -------------------- | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------- |
+> | `danceMoves`         | name, branch, description, prerequisiteIds[], position, level (0–5), isCustom, notes, archivedAt             | Starter moves have fixed ids (`bd-…`); indexed by `branch`          |
+> | `danceLevelChanges`  | moveId, fromLevel, toLevel, occurredAt                                                                       | One per change, for progress history                                |
+> | `dancePractices`     | localDate, durationMinutes, notes                                                                            | Indexed by `localDate`                                              |
+> | `dancePracticeMoves` | practiceId, moveId, localDate                                                                                | Replaced (old rows soft-deleted) when a session is edited           |
+> | `danceVideos`        | moveId, kind (`attempt`/`reference`), fileId, thumbnailFileId, durationSeconds, sizeBytes, recordedAt, notes | Metadata only                                                       |
+> | `mediaFiles`         | blob, mimeType, sizeBytes                                                                                    | Device-only files; **not exported**; emptied when a clip is deleted |
+>
+> Differences from the sketch: prerequisites are an array on the move rather than a join table, `difficulty`, per-item reps/ratings and `dance_notes` were left out, and files live in `mediaFiles` instead of a shared `attachments` table.
 
 ```sql
 dance_skills ( id, name, category /* toprock|footwork|freeze|power|transition|blowup */,

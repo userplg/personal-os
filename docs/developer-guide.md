@@ -19,13 +19,14 @@
 9. [Types and how they relate](#9-types-and-how-they-relate)
 10. [The gym module, file by file](#10-the-gym-module-file-by-file)
 11. [The food module](#11-the-food-module)
-12. [Routing](#12-routing)
-13. [Styling and the design system](#13-styling-and-the-design-system)
-14. [Cross-module connection: the activity log](#14-cross-module-connection-the-activity-log)
-15. [Testing](#15-testing)
-16. [Conventions cheat sheet](#16-conventions-cheat-sheet)
-17. [Glossary](#17-glossary)
-18. [Troubleshooting](#18-troubleshooting)
+12. [The breakdance module](#12-the-breakdance-module)
+13. [Routing](#13-routing)
+14. [Styling and the design system](#14-styling-and-the-design-system)
+15. [Cross-module connection: the activity log](#15-cross-module-connection-the-activity-log)
+16. [Testing](#16-testing)
+17. [Conventions cheat sheet](#17-conventions-cheat-sheet)
+18. [Glossary](#18-glossary)
+19. [Troubleshooting](#19-troubleshooting)
 
 ---
 
@@ -33,8 +34,8 @@
 
 **Personal OS** is a personal life-organiser for one person, built as a **Progressive Web App (PWA)**: a website that installs to the iPhone Home Screen (and as a desktop app on Windows) and works **fully offline**.
 
-- **Built today:** the app shell, Settings, the **Gym** module (workout logging, history, personal records) and **Food** v1 (recipes, weekly meal plan, shopping list).
-- **Planned:** Tasks, Goals & Progress, Breakdance, Daily Learning, and more Food features (see [roadmap](04-roadmap.md)).
+- **Built today:** the app shell, Settings, the **Gym** module (workout logging, history, personal records) and **Food** v1 (recipes, weekly meal plan, shopping list) and **Breakdance** v1 (skill tree, practice log, videos).
+- **Planned:** Tasks, Goals & Progress, Daily Learning, and more Food features (see [roadmap](04-roadmap.md)).
 
 **Local-first** is the key idea: all data lives in the browser's database on the device (IndexedDB). There is no server yet, so there are no API calls to wait for.
 
@@ -96,6 +97,7 @@ PersonalOS/
 │  │  │  ├─ domain/              pure logic: 1RM, volume, PRs, parsing
 │  │  │  └─ hooks/               UI hooks (clock, rest timer)
 │  │  ├─ food/                 recipes, weekly meal plan, shopping list (same layout as gym)
+│  │  ├─ breakdance/           skill tree, practice log, videos (+ media/ for video helpers)
 │  │  └─ settings/
 │  ├─ core/                  SHARED SERVICES — no UI, used by every feature
 │  │  ├─ db/                   the Dexie database + record types
@@ -110,7 +112,7 @@ PersonalOS/
 └─ .github/workflows/ci.yml  CI
 ```
 
-Each of `src/core`, `src/ui`, `src/features/gym` and `src/features/food` has its own short `README.md`.
+Each of `src/core`, `src/ui`, `src/features/gym`, `src/features/food` and `src/features/breakdance` has its own short `README.md`.
 
 ## 5. The four layers and their rules
 
@@ -120,15 +122,17 @@ flowchart TB
     gym["<b>features/gym</b>"]
     settings["<b>features/settings</b>"]
     food["<b>features/food</b>"]
+    dance["<b>features/breakdance</b>"]
     future["features/tasks, goals…<br/>(future)"]
     ui["<b>ui/</b><br/>theme, Screen, ListRow, Button…"]
     core["<b>core/</b><br/>db, settings, activity, export, lib"]
     dexie[("Dexie → IndexedDB")]
 
-    app --> gym & food & settings & future
+    app --> gym & food & dance & settings & future
     gym --> ui & core
     settings --> ui & core
     food --> ui & core
+    dance --> ui & core
     future --> ui & core
     core --> dexie
 
@@ -396,17 +400,75 @@ erDiagram
     }
 ```
 
+**Breakdance tables** (version 4):
+
+```mermaid
+erDiagram
+    DANCE_MOVES ||--o{ DANCE_LEVEL_CHANGES : "level history"
+    DANCE_PRACTICES ||--o{ DANCE_PRACTICE_MOVES : "moves worked on"
+    DANCE_MOVES ||--o{ DANCE_PRACTICE_MOVES : "practised in"
+    DANCE_MOVES ||--o{ DANCE_VIDEOS : "clips"
+    MEDIA_FILES ||--o| DANCE_VIDEOS : "video + thumbnail"
+
+    DANCE_MOVES {
+        string id PK "bd-six-step for starter moves"
+        string name
+        string branch "toprock godowns footwork freezes power"
+        json prerequisiteIds "moves that come first"
+        number position "order in the branch"
+        number level "0 to 5"
+        number isCustom "1 if you added it"
+        number archivedAt "null if in the tree"
+    }
+    DANCE_LEVEL_CHANGES {
+        string id PK
+        string moveId FK
+        number fromLevel
+        number toLevel
+        number occurredAt
+    }
+    DANCE_PRACTICES {
+        string id PK
+        string localDate "YYYY-MM-DD"
+        number durationMinutes
+        string notes
+    }
+    DANCE_PRACTICE_MOVES {
+        string id PK
+        string practiceId FK
+        string moveId FK
+        string localDate "copied from the practice"
+    }
+    DANCE_VIDEOS {
+        string id PK
+        string moveId FK
+        string kind "attempt, reference"
+        string fileId FK
+        string thumbnailFileId FK
+        number durationSeconds
+        number sizeBytes
+        number recordedAt
+    }
+    MEDIA_FILES {
+        string id PK
+        blob blob "device only, not exported"
+        string mimeType
+        number sizeBytes
+    }
+```
+
 The shopping list itself is **not a table**: it is calculated from `MEAL_PLAN_ENTRIES` → `RECIPES` → `RECIPE_INGREDIENTS` every time (see [§11](#11-the-food-module)).
 
-Every record except `SETTINGS` also has `createdAt`, `updatedAt` and `deletedAt` (see `BaseRecord` below). **Nothing is ever hard-deleted**: deleting sets `deletedAt`, and every query filters on `deletedAt === null`. This keeps future sync simple.
+Every record except `SETTINGS` also has `createdAt`, `updatedAt` and `deletedAt` (see `BaseRecord` below). **Nothing is ever hard-deleted**: deleting sets `deletedAt`, and every query filters on `deletedAt === null`. This keeps future sync simple. The one exception is video data: deleting a clip soft-deletes its records but empties the stored file to free space on the phone.
 
 **Schema versions** live in [`src/core/db/db.ts`](../src/core/db/db.ts):
 
-| Version | Added                                                                                               |
-| ------- | --------------------------------------------------------------------------------------------------- |
-| 1       | `settings`, `activityLog`                                                                           |
-| 2       | `exercises`, `workouts`, `workoutExercises`, `sets`                                                 |
-| 3       | `recipes`, `ingredients`, `recipeIngredients`, `mealPlanEntries`, `shoppingItems`, `shoppingChecks` |
+| Version | Added                                                                                                  |
+| ------- | ------------------------------------------------------------------------------------------------------ |
+| 1       | `settings`, `activityLog`                                                                              |
+| 2       | `exercises`, `workouts`, `workoutExercises`, `sets`                                                    |
+| 3       | `recipes`, `ingredients`, `recipeIngredients`, `mealPlanEntries`, `shoppingItems`, `shoppingChecks`    |
+| 4       | `danceMoves`, `danceLevelChanges`, `dancePractices`, `dancePracticeMoves`, `danceVideos`, `mediaFiles` |
 
 Full rationale and planned tables for other modules: [03-database-design.md](03-database-design.md).
 
@@ -655,13 +717,112 @@ sequenceDiagram
 | Units offered in the recipe form                       | `UNITS` in `core/db/foodTypes.ts` and `UNIT_OPTIONS` in `features/food/labels.ts`          |
 | Food accent colours                                    | `food`, `foodSoft`, `gradients.food` in `ui/theme.ts`                                      |
 
-## 12. Routing
+## 12. The breakdance module
+
+A skill tree of moves you rate 0–5, a practice log and video clips of your attempts. Module README: [`src/features/breakdance`](../src/features/breakdance/README.md).
+
+### Which component renders which
+
+```mermaid
+flowchart TD
+    DH["DanceHomeScreen<br/>/dance"] --> PR["PracticeRow ×3"]
+    DH --> LM["LevelMeter"]
+    BR["BranchScreen<br/>/dance/branches/:branch"] --> TN["TreeNodeRow ×N<br/>indented by depth, locked or open"]
+    MD["MoveDetailScreen<br/>/dance/moves/:id"] --> LP["LevelPicker 0–5"]
+    MD --> VT["VideoThumb ×N"]
+    MF["MoveFormScreen<br/>…/new, …/:id/edit"]
+    PF["PracticeFormScreen<br/>/dance/practice/new, /:id"] --> LP2["LevelPicker (compact)"]
+    PH["PracticeHistoryScreen<br/>/dance/practice"] --> PR2["PracticeRow ×N"]
+    VS["VideoScreen<br/>/dance/videos/:id"]
+    CS["CompareScreen<br/>/dance/compare?a&b"]
+
+    DH -- "a branch" --> BR
+    BR -- "a move" --> MD
+    MD -- "a clip" --> VS
+    MD -- "Compare" --> CS
+    VS -- "Compare with" --> CS
+    DH -- "Log practice" --> PF
+
+    classDef screen fill:#2a2a3a,stroke:#ff6ad5,color:#fff
+    classDef comp fill:#1c1c25,stroke:#555,color:#ddd
+    class DH,BR,MD,MF,PF,PH,VS,CS screen
+    class PR,LM,TN,LP,VT,LP2,PR2 comp
+```
+
+`DanceLayout` wraps every breakdance screen and calls `ensureSeedMoves()`, which adds any missing starter moves (fixed ids like `bd-six-step`) without bringing back ones you removed.
+
+### How the tree works
+
+```mermaid
+flowchart LR
+    moves[("danceMoves<br/>level 0–5,<br/>prerequisiteIds[]")] --> layout["domain layoutBranch()<br/>order: after its prerequisites<br/>depth: steps from the branch root"]
+    moves --> unlock["domain isUnlocked()<br/>every prerequisite at level ≥ 3"]
+    moves --> next["domain suggestNext()<br/>unlocked, not yet clean,<br/>started ones first"]
+    layout --> tree["BranchScreen tree"]
+    unlock --> tree
+    next --> home["Home: Practise next"]
+```
+
+- **Prerequisites can cross branches** (Corkscrew needs Cross step from Toprock). Within a branch they drive the indentation; from other branches they show as "After …".
+- **Locked is advice, not a wall**: locked moves can still be opened, rated and practised.
+- **Removing a move** (`archiveMove`) hides it; moves that needed it stop waiting for it. `updateMove` refuses prerequisite loops (`createsCycle`).
+
+### Videos
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant M as MoveDetailScreen
+    participant I as hidden file input
+    participant V as media readVideoInfo()
+    participant A as data addVideo()
+    participant D as Dexie
+    M->>I: Add my attempt / Add a reference clip
+    I-->>M: File (camera, Photos or Files)
+    M->>V: read length, draw an early frame to a canvas
+    V-->>M: durationSeconds + JPEG thumbnail (or nulls)
+    M->>A: file, kind, thumbnail
+    A->>D: mediaFiles: video Blob, thumbnail Blob
+    A->>D: danceVideos: metadata pointing at both
+    Note over D: mediaFiles are left out of the JSON export
+```
+
+- Players get their source through `useBlobSource(ref, blob)`, which creates the temporary object URL and revokes it when the screen closes.
+- **Compare** plays two clips stacked. Each has a start point ("Start here") so the same moment lines up; clip B is nudged back into step if it drifts more than 0.12 s.
+- Deleting a clip soft-deletes its records but empties the stored Blob straight away, to free space.
+
+### Which data each screen uses
+
+| Screen                  | Reads (hooks)                             | Writes (data functions)                                       |
+| ----------------------- | ----------------------------------------- | ------------------------------------------------------------- |
+| `DanceHomeScreen`       | `useMoves`, `usePractices`, `useSettings` | —                                                             |
+| `BranchScreen`          | `useMoves`                                | —                                                             |
+| `MoveDetailScreen`      | `useMoveDetail`, `useMoves`               | `setMoveLevel`, `addVideo`, `archiveMove`                     |
+| `MoveFormScreen`        | `useMoveDetail`, `useMoves`               | `createMove`, `updateMove`                                    |
+| `PracticeFormScreen`    | `usePractice`, `useMoves`                 | `savePractice` (which calls `setMoveLevel`), `deletePractice` |
+| `PracticeHistoryScreen` | `usePractices`                            | —                                                             |
+| `VideoScreen`           | `useVideo`, `useMediaBlob`                | `updateVideo`, `deleteVideo`                                  |
+| `CompareScreen`         | `useVideo` ×2, `useMediaBlob` ×2          | —                                                             |
+
+### Where to find things
+
+| I want to change…                        | Look in                                                                                                       |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| The starter moves, their order or links  | `features/breakdance/data/seedMoves.ts`                                                                       |
+| The unlock rule or "Practise next" order | `features/breakdance/domain/tree.ts` (`UNLOCK_LEVEL` is also in `core/db/danceTypes.ts`)                      |
+| Level names and hints                    | `LEVEL_LABELS` / `LEVEL_HINTS` in `features/breakdance/labels.ts`                                             |
+| Branches                                 | `DANCE_BRANCHES` in `core/db/danceTypes.ts` and `BRANCH_ORDER` in `domain/tree.ts` (a test checks they match) |
+| Maximum video size                       | `MAX_VIDEO_BYTES` in `features/breakdance/data/videos.ts`                                                     |
+| Breakdance accent colours                | `dance`, `danceSoft`, `gradients.dance`, `shadows.glowDance` in `ui/theme.ts`                                 |
+
+## 13. Routing
 
 ```mermaid
 flowchart LR
     root["/ (TabLayout + tab bar)"] --> idx["/ → redirect to /gym"]
     root --> gym["/gym (GymLayout)"]
     root --> food["/food"]
+    root --> dance["/dance (DanceLayout)"]
     root --> set["/settings"]
     root --> any["* → redirect to /gym"]
 
@@ -681,12 +842,21 @@ flowchart LR
     food --> f3["/food/recipes<br/>RecipeLibraryScreen"]
     food --> f4["/food/recipes/new · /:recipeId/edit<br/>RecipeFormScreen"]
     food --> f5["/food/recipes/:recipeId<br/>RecipeDetailScreen"]
+
+    dance --> d0["/dance<br/>DanceHomeScreen"]
+    dance --> d1["/dance/branches/:branch<br/>BranchScreen"]
+    dance --> d2["/dance/moves/:moveId<br/>MoveDetailScreen"]
+    dance --> d3["/dance/moves/new · /:moveId/edit<br/>MoveFormScreen"]
+    dance --> d4["/dance/practice<br/>PracticeHistoryScreen"]
+    dance --> d5["/dance/practice/new · /:practiceId<br/>PracticeFormScreen"]
+    dance --> d6["/dance/videos/:videoId<br/>VideoScreen"]
+    dance --> d7["/dance/compare?a&b<br/>CompareScreen"]
 ```
 
-- The app-level router is [`src/app/router.tsx`](../src/app/router.tsx). Each feature exports its own route object (`gymRoutes`, `foodRoutes`) from its `index.tsx`, and the app mounts it.
+- The app-level router is [`src/app/router.tsx`](../src/app/router.tsx). Each feature exports its own route object (`gymRoutes`, `foodRoutes`, `breakdanceRoutes`) from its `index.tsx`, and the app mounts it.
 - Screens guard themselves: e.g. `WorkoutLogScreen` redirects to the summary if the workout is already finished, and to `/gym` if it doesn't exist.
 
-## 13. Styling and the design system
+## 14. Styling and the design system
 
 ```mermaid
 flowchart LR
@@ -721,13 +891,14 @@ flowchart LR
 - **Exported styled pieces go in a `.ts` / `.styles.ts` file** (e.g. `IconBadge.ts`, `shared.styles.ts`). `.tsx` files export only React components, or React Fast Refresh (instant reload) stops working.
 - **iOS details:** respect the safe areas (`theme.layout.safeTop` etc.), keep inputs at 16px or more (otherwise iOS zooms in), and use `bottomInset` so content isn't hidden behind the floating tab bar.
 
-## 14. Cross-module connection: the activity log
+## 15. Cross-module connection: the activity log
 
 Modules never read each other's tables. When something worth remembering happens, a module **records an activity**. Future modules (Goals, Home) read the log.
 
 ```mermaid
 flowchart LR
     gym["Gym<br/>finishWorkout()"] -- "workout_completed<br/>pr_set" --> ra["core/activity<br/>recordActivity()"]
+    dance["Breakdance<br/>savePractice(), setMoveLevel()"] -- "practice_logged<br/>move_level_changed" --> ra
     tasks["Tasks (future)"] -. "task_completed" .-> ra
     learn["Learning (future)"] -. "topic_completed" .-> ra
     ra --> log[("activityLog table")]
@@ -740,7 +911,7 @@ flowchart LR
 
 `kind` must be `snake_case` (validated). Use `value` for the headline number (e.g. volume in kg) and `metadata` for extra detail.
 
-## 15. Testing
+## 16. Testing
 
 | What                                         | Where                                               | How                                                                                  |
 | -------------------------------------------- | --------------------------------------------------- | ------------------------------------------------------------------------------------ |
@@ -757,7 +928,7 @@ npm run test:watch   # re-runs on save
 
 Rule of thumb: **new logic → a domain test; new data function → a data test; new schema version → an upgrade test.**
 
-## 16. Conventions cheat sheet
+## 17. Conventions cheat sheet
 
 | Topic              | Convention                                                                                         |
 | ------------------ | -------------------------------------------------------------------------------------------------- |
@@ -775,7 +946,7 @@ Rule of thumb: **new logic → a domain test; new data function → a data test;
 | Imports            | Use the `@/` alias for `src/`; relative imports only within a feature                              |
 | Formatting         | Prettier (`npm run format`), single quotes, 100-char lines                                         |
 
-## 17. Glossary
+## 18. Glossary
 
 | Term                      | Meaning                                                                          |
 | ------------------------- | -------------------------------------------------------------------------------- |
@@ -793,7 +964,7 @@ Rule of thumb: **new logic → a domain test; new data function → a data test;
 | **Activity log**          | Shared table of events that connects modules                                     |
 | **Transient prop**        | A styled-components prop starting with `$`, used for styling only                |
 
-## 18. Troubleshooting
+## 19. Troubleshooting
 
 | Problem                                                                  | Fix                                                                                                                                                                                             |
 | ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

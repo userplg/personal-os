@@ -2,15 +2,15 @@
 
 Shared services with **no UI**, used by every feature. Nothing in here imports from `features/` or `ui/`.
 
-| Folder        | What it does                                                | Main exports                                                                                                                       |
-| ------------- | ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `db/`         | The Dexie database (schema versions) and all record types   | `db`, `PersonalOsDb`, `newRecordBase()`, `…Record` types                                                                           |
-| `activity/`   | Shared event log that connects modules                      | `recordActivity()`                                                                                                                 |
-| `settings/`   | Typed app settings (Zod, with defaults)                     | `useSettings()`, `useUpdateSetting()`, `readSettings()`, `updateSetting()`                                                         |
-| `export/`     | Export everything as JSON (share sheet or download)         | `buildExport()`, `saveExport()`                                                                                                    |
-| `storage/`    | Ask the browser to keep our data; report usage              | `requestPersistentStorage()`, `getStorageStatus()`, `isInstalledApp()`                                                             |
-| `monitoring/` | Sentry crash reporting, off unless `VITE_SENTRY_DSN` is set | `initMonitoring()`, `reportError()`                                                                                                |
-| `lib/`        | Small pure helpers                                          | `newId()`, `toLocalDate()`, `addDays()`, `startOfWeek()`, `fromKg()`, `toKg()`, `formatWeight()`, `formatMoney()`, `formatBytes()` |
+| Folder        | What it does                                                                                 | Main exports                                                                                                                       |
+| ------------- | -------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `db/`         | The Dexie database (schema versions) and all record types                                    | `db`, `PersonalOsDb`, `newRecordBase()`, `…Record` types                                                                           |
+| `activity/`   | Shared event log that connects modules                                                       | `recordActivity()`                                                                                                                 |
+| `settings/`   | Typed app settings (Zod, with defaults)                                                      | `useSettings()`, `useUpdateSetting()`, `readSettings()`, `updateSetting()`                                                         |
+| `export/`     | Export everything as JSON (share sheet or download); video files (`mediaFiles`) are left out | `buildExport()`, `saveExport()`                                                                                                    |
+| `storage/`    | Ask the browser to keep our data; report usage                                               | `requestPersistentStorage()`, `getStorageStatus()`, `isInstalledApp()`                                                             |
+| `monitoring/` | Sentry crash reporting, off unless `VITE_SENTRY_DSN` is set                                  | `initMonitoring()`, `reportError()`                                                                                                |
+| `lib/`        | Small pure helpers                                                                           | `newId()`, `toLocalDate()`, `addDays()`, `startOfWeek()`, `fromKg()`, `toKg()`, `formatWeight()`, `formatMoney()`, `formatBytes()` |
 
 ## Database in one minute
 

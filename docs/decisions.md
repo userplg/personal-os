@@ -25,6 +25,7 @@ Lightweight architecture decision records. Status: `Proposed` → `Accepted` / `
 | 19  | **styled-components** with a typed theme (`src/ui/theme.ts`) instead of CSS Modules                                   | Accepted                                          | 2026-11-28 |
 | 20  | **Dark theme only**; light/dark setting removed                                                                       | Accepted                                          | 2026-11-28 |
 | 21  | **Food v1 (meal prep)**: recipes, weekly plan (lunch & dinner × main & dessert), shopping list computed from the plan | Accepted                                          | 2026-11-28 |
+| 22  | **Breakdance v1**: skill tree (levels 0–5, unlock at 3), practice log, device-only videos with side-by-side compare   | Accepted                                          | 2026-11-29 |
 
 ---
 
@@ -71,6 +72,22 @@ Lightweight architecture decision records. Status: `Proposed` → `Accepted` / `
 - **Plan several days at once** in the meal picker: the core meal-prep action (cook once, eat Monday to Friday).
 - **"Name, note" in one field** ("Chicken breast, diced") keeps the form short while letting different preparations combine on the list.
 - Shared number parsing moved from the gym module to `core/lib/numbers.ts`.
+
+### 22. Breakdance v1
+
+**Context:** you asked for the breakdance section with a progress tree, ahead of its Phase 8 slot. Agreed scope: the tree, a practice log and videos; branches shown as lists; a 0–5 level scale; a move unlocks once its prerequisites reach level 3.
+
+**Decisions:**
+
+- **Starter tree of 34 moves** in five branches (toprock, go-downs, footwork, freezes, power), fully editable. Starter moves have fixed ids, so the tree can be topped up after an update without bringing back moves you removed.
+- **Prerequisites are a list on each move** (not a join table) and may point at other branches. Loops are refused. Within a branch they decide the order and indentation of the tree.
+- **Locked means "not yet", not "blocked"**: locked moves can still be opened, rated and practised.
+- **"Practise next"** suggests unlocked moves below Clean, the ones you've started first.
+- **Level changes are stored** (`danceLevelChanges`) and logged to the activity log, for progress over time and future Goals.
+- **Logging practice can raise levels** in the same form, since that's when you know you've improved.
+- **Videos are stored on the phone** as Blobs in a separate `mediaFiles` table, with a JPEG thumbnail made on the device. Lists only load thumbnails. Clips over 300 MB are refused. `mediaFiles` is left out of the JSON export (too big). Cloud video storage stays postponed.
+- **Deleting a clip empties its stored file immediately** (records are still soft-deleted). This is the one exception to "nothing is hard-deleted", because video files are large and device-only.
+- **Compare = two clips stacked**, played together with a start point each; slow motion at ¼× and ½×, frame steps. Overlay and synced annotations are left for later.
 
 ### 2, 5–7, 10, 12, 13
 
