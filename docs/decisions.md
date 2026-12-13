@@ -30,6 +30,7 @@ Lightweight architecture decision records. Status: `Proposed` → `Accepted` / `
 | 24  | **Route-level code splitting**: each feature is a lazily loaded chunk; the main bundle is the app shell                      | Accepted                                          | 2026-11-29 |
 | 25  | **Home screen**: today's summary card per module; Home replaces the Settings tab (gear button); Goals stays separate         | Accepted                                          | 2026-11-29 |
 | 26  | **Cozy restyle**: light (cream/sage) + dark themes, per-device choice; pixel-art scenes; monospace headings; sidebar ≥ 900px | Accepted                                          | 2026-12-13 |
+| 27  | **Hosting via Cloudflare Workers static assets**, with `wrangler.jsonc` in the repo                                          | Accepted                                          | 2026-12-13 |
 
 ---
 
@@ -143,6 +144,12 @@ Lightweight architecture decision records. Status: `Proposed` → `Accepted` / `
 - **Sidebar from 900 px** (Phase 9 item brought forward): navigation including Settings, the mascot and a small scene; the tab bar hides. Layout differences live in CSS variables (`--sidebar-width`, `--bottom-inset`), so fixed bars (rest timer, update banner) and `bottomInset` adapt without JavaScript. Home's cards form a two-column grid there.
 - **After testing on the iPhone (same day):** the tab bar is docked full-width to the bottom edge (it floated above the home indicator, which looked off and wasted space); top-level screens no longer show a compact title bar when scrolled: the large title scrolls away and only a thin frosted strip stays behind the status bar; side margins, card padding and line height were loosened.
 - **Known limit, to check on the iPhone:** the status bar style stays `black-translucent` (white text). In the light theme the clock and battery may be hard to read on the cream background; iOS reads this setting once at launch, so it can't follow the theme.
+
+### 27. Hosting: Cloudflare Workers static assets
+
+**Context:** Cloudflare's dashboard now creates new projects as Workers rather than Pages. Production deploys of `main` worked, but every pull-request branch build failed (the "Workers Builds" check), because the branch command (`wrangler versions upload`) has no settings to go on, while the production command works them out by itself.
+
+**Decision:** keep the Worker project and commit a `wrangler.jsonc`: no Worker code, `assets.directory` = `./dist`, `not_found_handling` = `single-page-application` (deep links serve `index.html`). Both commands read it, so production and previews are built the same way, and the setup lives in the repo instead of only in the dashboard. `public/_headers` still applies. See [deployment.md](deployment.md).
 
 ### 2, 5–7, 10, 12, 13
 

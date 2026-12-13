@@ -1,21 +1,28 @@
 # Deployment & Installation
 
-The app is a static site hosted free on **Cloudflare Pages**, which deploys automatically on every push to `main`.
+The app is a static site hosted free on **Cloudflare** (Workers static assets), which deploys automatically on every push to `main`. Pull-request branches get their own preview build.
+
+## How it is set up
+
+- [`wrangler.jsonc`](../wrangler.jsonc) in the repo root tells Cloudflare what to serve: the built `dist/` folder, with unknown paths (deep links) answered by `index.html`. The `name` must match the project name in the dashboard (`personal-os`).
+- Cloudflare applies the headers in `public/_headers` (security policy, no caching for the service worker and `index.html`, long caching for hashed assets).
+- Cloudflare's commands: production (`main`) runs `npx wrangler deploy`; other branches run `npx wrangler versions upload`, which produces a preview URL. Both read `wrangler.jsonc`. Without that file, branch builds fail: only the production command can work the settings out on its own (decision #27).
 
 ## One-time setup (you do this; it needs your accounts)
 
 1. **Push the repo to GitHub** (public).
 2. On GitHub: _Settings → Code security_ → turn on **Secret scanning** and **Push protection**.
-3. Create a free **Cloudflare** account → _Workers & Pages_ → _Create_ → _Pages_ → _Connect to Git_ → select the repo.
+3. Create a free **Cloudflare** account → _Workers & Pages_ → _Create_ → _Import a repository_ → connect GitHub and select the repo (only that repo).
 4. Build settings:
-   - Framework preset: **None** (or Vite)
+   - Project name: `personal-os` (must match `name` in `wrangler.jsonc`)
    - Build command: `npm run build`
-   - Build output directory: `dist`
+   - Deploy command: `npx wrangler deploy` (default)
+   - Non-production branch deploy command: `npx wrangler versions upload` (default)
    - Environment variable: `NODE_VERSION` = `24`
    - Optional: `VITE_SENTRY_DSN` = your Sentry DSN
-5. Deploy. You get a URL like `https://personal-os-xyz.pages.dev`.
+5. Deploy. You get a URL like `https://personal-os.<your-subdomain>.workers.dev`.
 
-Cloudflare Pages serves `index.html` for unknown paths (single-page app routing) and applies the headers in `public/_headers`.
+> A classic **Pages** project (_Create → Pages → Connect to Git_, output directory `dist`) also works; it ignores `wrangler.jsonc`'s Worker settings and serves `dist` the same way.
 
 ## Install on iPhone
 
@@ -29,7 +36,7 @@ Open the URL in **Edge** or **Chrome** → the install icon in the address bar (
 
 ## Updates
 
-Push to `main` → Cloudflare deploys → next time the app is opened, a "New version available" banner appears → tap **Update**.
+Push to `main` → Cloudflare deploys → next time the app is opened, a "New version available" banner appears → tap **Update**. If no banner shows, close the app fully and open it again.
 
 ## Device checklist (Phase 0 "done")
 

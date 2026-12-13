@@ -1,0 +1,12 @@
+// Cloudflare Workers static-assets config (see docs/deployment.md).
+// The app is a static site: no Worker code, just the built files in dist/.
+{
+  // Must match the project name in the Cloudflare dashboard.
+  "name": "personal-os",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    // Unknown paths (deep links such as /gym/exercises) serve index.html.
+    "not_found_handling": "single-page-application",
+  },
+}

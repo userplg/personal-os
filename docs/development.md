@@ -22,7 +22,7 @@
 ## Testing on the iPhone
 
 - **Quick UI check (same Wi-Fi):** `npm run dev:host`, then open the "Network" URL shown (e.g. `http://192.168.1.20:5173`) in Safari on the iPhone. Over plain HTTP the service worker and persistent storage are disabled, so **offline mode can't be tested this way**.
-- **Real test (HTTPS):** deploy to Cloudflare Pages (see [deployment.md](deployment.md)) and install from there. This is how the app is meant to be used.
+- **Real test (HTTPS):** deploy to Cloudflare (see [deployment.md](deployment.md)) and install from there. This is how the app is meant to be used.
 - **Debugging Safari on iPhone** needs the Mac: iPhone _Settings → Safari → Advanced → Web Inspector_ on, connect by cable, then Safari on the Mac → _Develop_ menu.
 
 ## Project structure & rules

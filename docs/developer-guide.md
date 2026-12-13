@@ -68,7 +68,7 @@ flowchart LR
         sw -. serves app files .-> app
     end
 
-    host["Cloudflare Pages<br/>static hosting"]
+    host["Cloudflare<br/>static hosting"]
     sentry["Sentry<br/>crash reports, optional"]
     future["Cloudflare Worker + D1<br/>sync and reminders, planned"]
 

@@ -21,14 +21,14 @@
 | Testing           | **Vitest** + Testing Library + `fake-indexeddb`                                                               | Same config as Vite; DB code testable in Node                             |
 | Lint/format       | ESLint (typescript-eslint, react-hooks, import boundaries) + Prettier                                         | Consistency, enforced module boundaries                                   |
 | Crash reporting   | **Sentry** (`@sentry/react`), enabled only when a DSN is configured                                           | Agreed; PII scrubbing                                                     |
-| Hosting           | **Cloudflare Pages** (free)                                                                                   | Static hosting with HTTPS, deploys from GitHub                            |
+| Hosting           | **Cloudflare** static assets (free; `wrangler.jsonc`)                                                         | Static hosting with HTTPS, deploys from GitHub                            |
 | Backend (later)   | **Cloudflare Worker + D1 + Cron Triggers** (free tier)                                                        | Reminders (web push) and sync, one small service                          |
 | CI                | GitHub Actions: typecheck → lint → test → build                                                               | Every push / PR                                                           |
 
 ## 2. How the app reaches your devices
 
 ```
-GitHub (public repo) ──push──▶ Cloudflare Pages ──HTTPS──▶ iPhone Safari → "Add to Home Screen"
+GitHub (public repo) ──push──▶ Cloudflare ──HTTPS──▶ iPhone Safari → "Add to Home Screen"
                                                     └────▶ Windows Edge/Chrome → "Install app"
 ```
 
@@ -133,7 +133,7 @@ All reminders are sent by a Cloudflare Worker on a cron schedule via Web Push (V
 - Data stays on the device until sync is built; HTTPS-only hosting.
 - No analytics/trackers. Sentry only when `VITE_SENTRY_DSN` is set; `sendDefaultPii: false`, no session replay, breadcrumbs scrubbed.
 - **Public repo hygiene:** `.env*` ignored, GitHub secret scanning + push protection, generic seed data, exports never committed.
-- Content Security Policy via Cloudflare Pages `_headers` (strict `default-src 'self'`).
+- Content Security Policy via Cloudflare `_headers` (strict `default-src 'self'`).
 - Server secrets (VAPID private key, etc.) only as Worker secrets.
 
 ## 9. AI-generated learning content (Phase 7)
