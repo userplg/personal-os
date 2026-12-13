@@ -30,6 +30,7 @@ import {
   SunIcon,
   type SegmentOption,
 } from '@/ui';
+import { RemindersSection } from '../components/RemindersSection';
 import { useStorageStatus } from '../hooks/useStorageStatus';
 
 const WEIGHT_OPTIONS: SegmentOption<Settings['weightUnit']>[] = [
@@ -160,6 +161,8 @@ export function SettingsScreen() {
           }
         />
       </ListSection>
+
+      <RemindersSection />
 
       <ListSection header="Units">
         <ListRow

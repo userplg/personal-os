@@ -28,7 +28,7 @@ Each code area has its own README: [`src/core`](src/core/README.md) · [`src/ui`
 
 ## Stack
 
-Vite · React · TypeScript (strict) · React Router · **Dexie** (IndexedDB) · Zod · **styled-components** (light + dark themes) · vite-plugin-pwa · Vitest + Testing Library · Sentry (optional) · GitHub Actions · Cloudflare Pages. Later: Cloudflare Worker + D1 for sync and reminders.
+Vite · React · TypeScript (strict) · React Router · **Dexie** (IndexedDB) · Zod · **styled-components** (light + dark themes) · vite-plugin-pwa · Vitest + Testing Library · Sentry (optional) · GitHub Actions · Cloudflare Workers (static assets, plus a small Worker + D1 for the daily learning reminder, see docs/reminders.md). Later: sync.
 
 ## Project documentation
 

@@ -31,6 +31,7 @@ Lightweight architecture decision records. Status: `Proposed` → `Accepted` / `
 | 25  | **Home screen**: today's summary card per module; Home replaces the Settings tab (gear button); Goals stays separate         | Accepted                                          | 2026-11-29 |
 | 26  | **Cozy restyle**: light (cream/sage) + dark themes, per-device choice; pixel-art scenes; monospace headings; sidebar ≥ 900px | Accepted                                          | 2026-12-13 |
 | 27  | **Hosting via Cloudflare Workers static assets**, with `wrangler.jsonc` in the repo                                          | Accepted                                          | 2026-12-13 |
+| 28  | **Daily learning reminder** via web push from the app's own Worker (cron + D1), protected by a reminder key                  | Accepted                                          | 2026-12-13 |
 | 29  | **Import data**: merge an export back in, the newer edit wins, nothing deleted                                               | Accepted                                          | 2026-12-13 |
 
 ---
@@ -152,6 +153,21 @@ Lightweight architecture decision records. Status: `Proposed` → `Accepted` / `
 **Context:** Cloudflare's dashboard now creates new projects as Workers rather than Pages. Production deploys of `main` worked, but every pull-request branch build failed (the "Workers Builds" check), because the branch command (`wrangler preview`) needs a config file with a `previews` block, while the production command works the settings out by itself.
 
 **Decision:** keep the Worker project and commit a `wrangler.jsonc`: no Worker code, `assets.directory` = `./dist`, `not_found_handling` = `single-page-application` (deep links serve `index.html`), and an empty `previews` block. Both commands read it, so production and previews are built the same way, and the setup lives in the repo instead of only in the dashboard. `public/_headers` still applies. See [deployment.md](deployment.md).
+
+### 28. Daily learning reminder (web push)
+
+**Context:** you asked for a daily notification to do the code lesson, repeated through the day until it's done. A Home Screen app on iPhone can't schedule its own notifications, so a server must send them as web push (decision #17). Phase 2 (accounts) isn't built yet.
+
+**Decision:**
+
+- **Schedule:** 9am, then every 2 hours until 9pm, UK time, until a lesson is finished that day. Fixed in code (`worker/schedule.ts`), with an on/off switch in Settings. Learning only for now; the grocery and streak reminders come later on the same setup.
+- **Server:** the existing `personal-os` Worker serves the app's files and also answers `/api/*`, plus an hourly cron that decides in UK time whether a reminder is due. Running it as one Worker on the same origin means no CORS and no second project.
+- **Storage:** D1 holds only the push subscriptions and the dates a lesson was done. Tables are created on first use.
+- **Web Push code:** written on WebCrypto (VAPID + `aes128gcm`), with no library, about 200 lines. Tests decrypt it the way a browser would.
+- **Access:** a random **reminder key**, a Worker secret that is pasted once into the app, guards the API until accounts exist. It's kept in `localStorage`, out of the database and exports.
+- **Reporting "done":** the app reports right after a lesson, and again on launch or return to the foreground in case it was offline, once a day.
+
+**Consequences:** the first server code (`worker/`, with its own tsconfig and tests). It needs one-time setup in Cloudflare (a D1 database and two secrets; see [reminders.md](reminders.md)). Notifications only work in the installed iPhone app (iOS 16.4+). If the phone stays offline after a lesson, reminders continue until it reconnects.
 
 ### 29. Import data (merge)
 

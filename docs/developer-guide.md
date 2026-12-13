@@ -37,7 +37,7 @@
 **Personal OS** is a personal life-organiser for one person, built as a **Progressive Web App (PWA)**: a website that installs to the iPhone Home Screen (and as a desktop app on Windows) and works **fully offline**.
 
 - **Built today:** the app shell, a **Home** screen (today across every module), Settings, the **Gym** module (workout logging, history, personal records) and **Food** v1 (recipes, weekly meal plan, shopping list), **Breakdance** v1 (skill tree, practice log, videos) and **Daily Learning** v1 (Java lessons, quizzes, spaced review).
-- **Planned:** Tasks, Goals & Progress, reminders, and more Food and Learning features (see [roadmap](04-roadmap.md)).
+- **Planned:** Tasks, Goals & Progress, more reminders (grocery, streak), and more Food and Learning features (see [roadmap](04-roadmap.md)).
 
 **Local-first** is the key idea: all data lives in the browser's database on the device (IndexedDB). There is no server yet, so there are no API calls to wait for.
 
@@ -70,7 +70,7 @@ flowchart LR
 
     host["Cloudflare<br/>static hosting"]
     sentry["Sentry<br/>crash reports, optional"]
-    future["Cloudflare Worker + D1<br/>sync and reminders, planned"]
+    future["Cloudflare Worker + D1<br/>daily reminder (docs/reminders.md); sync planned"]
 
     user -- taps --> app
     host -- first visit and updates --> sw
