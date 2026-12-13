@@ -9,7 +9,19 @@ export const GlobalStyle = createGlobalStyle`
     }
 
     :root {
-      color-scheme: dark;
+      color-scheme: ${theme.mode};
+      /* The floating tab bar on phones; the sidebar on wide screens. */
+      --bottom-inset: calc(
+        ${theme.layout.tabBarHeight} + ${theme.layout.tabBarGap} * 2 + ${theme.layout.safeBottom}
+      );
+      --sidebar-width: 0px;
+    }
+
+    @media (min-width: ${theme.layout.wideBreakpoint}) {
+      :root {
+        --bottom-inset: ${theme.layout.safeBottom};
+        --sidebar-width: ${theme.layout.sidebarWidth};
+      }
     }
 
     html {
@@ -49,6 +61,12 @@ export const GlobalStyle = createGlobalStyle`
       z-index: -1;
       background: ${theme.gradients.glow};
       pointer-events: none;
+    }
+
+    h1,
+    h2,
+    h3 {
+      font-family: ${theme.font.display};
     }
 
     button,

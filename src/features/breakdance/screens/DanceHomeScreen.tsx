@@ -133,6 +133,7 @@ const HeroTop = styled.div`
 
 const HeroNumber = styled.p`
   ${({ theme }) => css`
+    font-family: ${theme.font.display};
     margin: 0;
     font-size: 2.6rem;
     font-weight: 800;

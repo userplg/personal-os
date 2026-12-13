@@ -18,6 +18,8 @@ interface ScreenProps {
   actions?: ReactNode;
   /** Leading content instead of a back button (e.g. "Cancel"). */
   leading?: ReactNode;
+  /** Wider content on large screens (Home card grid). */
+  wide?: boolean;
 }
 
 /**
@@ -33,6 +35,7 @@ export function Screen({
   backLabel = 'Back',
   actions,
   leading,
+  wide = false,
 }: ScreenProps) {
   const navigate = useNavigate();
   const titleRef = useRef<HTMLHeadingElement>(null);
@@ -85,7 +88,7 @@ export function Screen({
         </CompactTitle>
         <Actions>{actions}</Actions>
       </NavBar>
-      <Content>
+      <Content $wide={wide}>
         {largeTitle && (
           <>
             {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
@@ -165,6 +168,7 @@ const Actions = styled.div`
 
 const CompactTitle = styled.span<{ $visible: boolean }>`
   ${({ theme, $visible }) => css`
+    font-family: ${theme.font.display};
     overflow: hidden;
     max-width: 56vw;
     font-size: ${theme.font.body};
@@ -230,9 +234,9 @@ const NavButtonBase = styled.button<{ $bold?: boolean }>`
     `}
 `;
 
-const Content = styled.main`
-  ${({ theme }) => css`
-    max-width: ${theme.layout.contentMaxWidth};
+const Content = styled.main<{ $wide: boolean }>`
+  ${({ theme, $wide }) => css`
+    max-width: ${$wide ? theme.layout.wideMaxWidth : theme.layout.contentMaxWidth};
     margin: 0 auto;
     padding: 0 calc(${theme.space[4]} + ${theme.layout.safeRight})
       calc(${bottomInset} + ${theme.space[6]}) calc(${theme.space[4]} + ${theme.layout.safeLeft});
@@ -241,6 +245,7 @@ const Content = styled.main`
 
 const Eyebrow = styled.p`
   ${({ theme }) => css`
+    font-family: ${theme.font.display};
     margin: ${theme.space[1]} 0 0;
     font-size: ${theme.font.footnote};
     font-weight: 600;

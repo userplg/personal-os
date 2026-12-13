@@ -43,11 +43,16 @@ const Bar = styled.nav`
     box-shadow: ${theme.shadows.floating};
     -webkit-backdrop-filter: ${theme.blur};
     backdrop-filter: ${theme.blur};
+
+    @media (min-width: ${theme.layout.wideBreakpoint}) {
+      display: none;
+    }
   `}
 `;
 
 const Tab = styled(NavLink)`
   ${({ theme }) => css`
+    font-family: ${theme.font.display};
     display: flex;
     flex: 1;
     flex-direction: column;

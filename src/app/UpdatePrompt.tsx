@@ -40,7 +40,7 @@ const Banner = styled.div`
     position: fixed;
     right: calc(${theme.space[3]} + ${theme.layout.safeRight});
     bottom: calc(${bottomInset} + ${theme.space[2]});
-    left: calc(${theme.space[3]} + ${theme.layout.safeLeft});
+    left: calc(var(--sidebar-width) + ${theme.space[3]} + ${theme.layout.safeLeft});
     z-index: 30;
     display: flex;
     align-items: center;

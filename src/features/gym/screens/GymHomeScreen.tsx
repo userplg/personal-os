@@ -171,6 +171,7 @@ const HeroText = styled.span`
 
 const HeroTitle = styled.span`
   ${({ theme }) => css`
+    font-family: ${theme.font.display};
     font-size: ${theme.font.title2};
     font-weight: 800;
     letter-spacing: -0.01em;
@@ -229,6 +230,7 @@ const LiveDot = styled.span`
 
 const LiveName = styled.span`
   ${({ theme }) => css`
+    font-family: ${theme.font.display};
     font-size: ${theme.font.title2};
     font-weight: 800;
   `}
@@ -243,6 +245,7 @@ const LiveFooter = styled.span`
 
 const LiveClock = styled.span`
   ${({ theme }) => css`
+    font-family: ${theme.font.display};
     font-size: ${theme.font.title1};
     font-weight: 800;
     letter-spacing: -0.02em;

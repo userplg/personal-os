@@ -50,7 +50,6 @@ export function TodayCard({ module, icon, color, soft, summary }: TodayCardProps
 const Card = styled(Link)<{ $color: string; $live: boolean }>`
   ${({ theme, $color, $live }) => css`
     display: block;
-    margin-bottom: ${theme.space[3]};
     padding: ${theme.space[4]};
     border: 0.5px solid ${$live ? $color : theme.colors.border};
     border-radius: ${theme.radii.lg};
@@ -69,7 +68,6 @@ const Card = styled(Link)<{ $color: string; $live: boolean }>`
 const Placeholder = styled.div`
   ${({ theme }) => css`
     height: 124px;
-    margin-bottom: ${theme.space[3]};
     border-radius: ${theme.radii.lg};
     background: ${theme.colors.surface};
     opacity: 0.5;
@@ -97,6 +95,7 @@ const Badge = styled.span<{ $color: string; $soft: string }>`
 
 const Module = styled.span`
   ${({ theme }) => css`
+    font-family: ${theme.font.display};
     display: flex;
     flex: 1;
     align-items: center;
@@ -142,6 +141,7 @@ const Action = styled.span<{ $color: string; $soft: string }>`
 
 const Headline = styled.p`
   ${({ theme }) => css`
+    font-family: ${theme.font.display};
     margin: ${theme.space[3]} 0 0;
     font-size: ${theme.font.title3};
     font-weight: 700;

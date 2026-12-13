@@ -98,6 +98,7 @@ const Section = styled.section`
 
 const SectionHeader = styled.div`
   ${({ theme }) => css`
+    font-family: ${theme.font.display};
     display: flex;
     align-items: baseline;
     justify-content: space-between;

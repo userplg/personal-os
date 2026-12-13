@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useTheme } from 'styled-components';
 import { db } from '@/core/db';
 import { buildExport, saveExport } from '@/core/export';
+import { setAppearance, useAppearance, type Appearance } from '@/core/lib/appearance';
 import { formatBytes } from '@/core/lib/format';
 import { isMonitoringEnabled, reportError } from '@/core/monitoring';
 import { useSettings, useUpdateSetting, type Settings } from '@/core/settings';
@@ -17,6 +18,7 @@ import {
   ScaleIcon,
   Screen,
   SegmentedControl,
+  SunIcon,
   type SegmentOption,
 } from '@/ui';
 import { useStorageStatus } from '../hooks/useStorageStatus';
@@ -37,11 +39,18 @@ const WEEK_START_OPTIONS: SegmentOption<Settings['weekStart']>[] = [
   { value: 'sunday', label: 'Sun', ariaLabel: 'Sunday' },
 ];
 
+const APPEARANCE_OPTIONS: SegmentOption<Appearance>[] = [
+  { value: 'system', label: 'Auto', ariaLabel: 'Match the device' },
+  { value: 'light', label: 'Light' },
+  { value: 'dark', label: 'Dark' },
+];
+
 type ExportState = 'idle' | 'working' | 'done' | 'failed';
 
 export function SettingsScreen() {
   const theme = useTheme();
   const settings = useSettings();
+  const appearance = useAppearance();
   const updateSetting = useUpdateSetting();
   const { status: storage, refresh: refreshStorage } = useStorageStatus();
   const [exportState, setExportState] = useState<ExportState>('idle');
@@ -75,6 +84,24 @@ export function SettingsScreen() {
 
   return (
     <Screen title="Settings" largeTitle={false} backTo="/" backLabel="Home">
+      <ListSection
+        header="Appearance"
+        footer="Auto follows your device's light or dark mode. Saved on this device only."
+      >
+        <ListRow
+          leading={badge(<SunIcon size={18} />, theme.colors.warning, theme.colors.warningSoft)}
+          label="Theme"
+          control={
+            <SegmentedControl
+              ariaLabel="Theme"
+              options={APPEARANCE_OPTIONS}
+              value={appearance}
+              onChange={setAppearance}
+            />
+          }
+        />
+      </ListSection>
+
       <ListSection header="Units">
         <ListRow
           leading={badge(<ScaleIcon size={18} />, theme.colors.gym, theme.colors.gymSoft)}

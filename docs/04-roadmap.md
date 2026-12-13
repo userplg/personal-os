@@ -15,7 +15,7 @@
 | 6     | Goals & Progress + **Home** | **Home built 2026-11-29 (brought forward):** today card per module, Settings behind a gear. Next: goals linked to module metrics   |
 | 7     | Daily Learning              | **v1 built 2026-11-29 (brought forward):** 30 Java lessons, daily quiz, spaced review, streak. Next: more tracks, generator script |
 | 8     | Breakdance                  | **v1 built 2026-11-29 (brought forward):** editable starter tree, practice log, local video & side-by-side compare                 |
-| 9     | Polish & wide screens       | Desktop sidebar layout, accessibility audit, performance                                                                           |
+| 9     | Polish & wide screens       | **Sidebar layout and light theme built 2026-12-13 (brought forward).** Next: accessibility audit, performance                      |
 
 Each phase ends with: agreed scope → implementation → tests → deploy → device checklist on iPhone and PC → doc update.
 

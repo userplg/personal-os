@@ -162,6 +162,7 @@ const FlameWrap = styled.span`
 
 const HeroNumber = styled.p`
   ${({ theme }) => css`
+    font-family: ${theme.font.display};
     margin: 0;
     font-size: 2.2rem;
     font-weight: 800;

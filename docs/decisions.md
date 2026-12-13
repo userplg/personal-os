@@ -2,33 +2,34 @@
 
 Lightweight architecture decision records. Status: `Proposed` → `Accepted` / `Rejected` / `Superseded by #n`.
 
-| #   | Decision                                                                                                              | Status                                            | Date       |
-| --- | --------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- | ---------- |
-| 1   | React Native + Expo + TypeScript + Expo Router                                                                        | Superseded by #15                                 | 2026-11-28 |
-| 2   | Local-first: on-device database is the source of truth                                                                | Accepted                                          | 2026-11-28 |
-| 3   | Drizzle ORM over expo-sqlite                                                                                          | Superseded by #16                                 | 2026-11-28 |
-| 4   | Local-only MVP; backend later                                                                                         | Accepted (backend = Cloudflare, see #17)          | 2026-11-28 |
-| 5   | Sync-ready records: UUIDv7 ids, timestamps, soft deletes                                                              | Accepted                                          | 2026-11-28 |
-| 6   | Feature-module architecture with lint-enforced import boundaries                                                      | Accepted                                          | 2026-11-28 |
-| 7   | Cross-module integration through a shared activity log and per-module metric APIs                                     | Accepted                                          | 2026-11-28 |
-| 8   | Own design system with typed tokens; no UI kit                                                                        | Accepted (styling: see #19)                       | 2026-11-28 |
-| 9   | Zustand for UI state only                                                                                             | Amended: only if React state becomes insufficient | 2026-11-28 |
-| 10  | MVP = Foundations + Gym Logger v1                                                                                     | Accepted                                          | 2026-11-28 |
-| 11  | No paid Apple account: Expo Go / free provisioning                                                                    | Superseded by #15                                 | 2026-11-28 |
-| 12  | Public GitHub repository; no secrets or personal data committed                                                       | Accepted                                          | 2026-11-28 |
-| 13  | Sentry for crash reporting, PII scrubbed, DSN-gated                                                                   | Accepted                                          | 2026-11-28 |
-| 14  | AI learning content generated ahead of time into content packs                                                        | Proposed                                          | 2026-11-28 |
-| 15  | **PWA**: Vite + React + TypeScript, installed to the Home Screen; also usable on Windows                              | Accepted                                          | 2026-11-28 |
-| 16  | **Dexie (IndexedDB)** as the local database                                                                           | Accepted                                          | 2026-11-28 |
-| 17  | **Cloudflare** (Pages for hosting; Worker + D1 + Cron for push & sync, free tier)                                     | Accepted                                          | 2026-11-28 |
-| 18  | Sync moves to Phase 2 (right after the MVP), before reminders                                                         | Accepted                                          | 2026-11-28 |
-| 19  | **styled-components** with a typed theme (`src/ui/theme.ts`) instead of CSS Modules                                   | Accepted                                          | 2026-11-28 |
-| 20  | **Dark theme only**; light/dark setting removed                                                                       | Accepted                                          | 2026-11-28 |
-| 21  | **Food v1 (meal prep)**: recipes, weekly plan (lunch & dinner × main & dessert), shopping list computed from the plan | Accepted                                          | 2026-11-28 |
-| 22  | **Breakdance v1**: skill tree (levels 0–5, unlock at 3), practice log, device-only videos with side-by-side compare   | Accepted                                          | 2026-11-29 |
-| 23  | **Daily Learning v1**: 30 bundled Java lessons (experienced level), 3-question quizzes, Leitner spaced review, streak | Accepted                                          | 2026-11-29 |
-| 24  | **Route-level code splitting**: each feature is a lazily loaded chunk; the main bundle is the app shell               | Accepted                                          | 2026-11-29 |
-| 25  | **Home screen**: today's summary card per module; Home replaces the Settings tab (gear button); Goals stays separate  | Accepted                                          | 2026-11-29 |
+| #   | Decision                                                                                                                     | Status                                            | Date       |
+| --- | ---------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- | ---------- |
+| 1   | React Native + Expo + TypeScript + Expo Router                                                                               | Superseded by #15                                 | 2026-11-28 |
+| 2   | Local-first: on-device database is the source of truth                                                                       | Accepted                                          | 2026-11-28 |
+| 3   | Drizzle ORM over expo-sqlite                                                                                                 | Superseded by #16                                 | 2026-11-28 |
+| 4   | Local-only MVP; backend later                                                                                                | Accepted (backend = Cloudflare, see #17)          | 2026-11-28 |
+| 5   | Sync-ready records: UUIDv7 ids, timestamps, soft deletes                                                                     | Accepted                                          | 2026-11-28 |
+| 6   | Feature-module architecture with lint-enforced import boundaries                                                             | Accepted                                          | 2026-11-28 |
+| 7   | Cross-module integration through a shared activity log and per-module metric APIs                                            | Accepted                                          | 2026-11-28 |
+| 8   | Own design system with typed tokens; no UI kit                                                                               | Accepted (styling: see #19)                       | 2026-11-28 |
+| 9   | Zustand for UI state only                                                                                                    | Amended: only if React state becomes insufficient | 2026-11-28 |
+| 10  | MVP = Foundations + Gym Logger v1                                                                                            | Accepted                                          | 2026-11-28 |
+| 11  | No paid Apple account: Expo Go / free provisioning                                                                           | Superseded by #15                                 | 2026-11-28 |
+| 12  | Public GitHub repository; no secrets or personal data committed                                                              | Accepted                                          | 2026-11-28 |
+| 13  | Sentry for crash reporting, PII scrubbed, DSN-gated                                                                          | Accepted                                          | 2026-11-28 |
+| 14  | AI learning content generated ahead of time into content packs                                                               | Proposed                                          | 2026-11-28 |
+| 15  | **PWA**: Vite + React + TypeScript, installed to the Home Screen; also usable on Windows                                     | Accepted                                          | 2026-11-28 |
+| 16  | **Dexie (IndexedDB)** as the local database                                                                                  | Accepted                                          | 2026-11-28 |
+| 17  | **Cloudflare** (Pages for hosting; Worker + D1 + Cron for push & sync, free tier)                                            | Accepted                                          | 2026-11-28 |
+| 18  | Sync moves to Phase 2 (right after the MVP), before reminders                                                                | Accepted                                          | 2026-11-28 |
+| 19  | **styled-components** with a typed theme (`src/ui/theme.ts`) instead of CSS Modules                                          | Accepted                                          | 2026-11-28 |
+| 20  | **Dark theme only**; light/dark setting removed                                                                              | Superseded by #26                                 | 2026-11-28 |
+| 21  | **Food v1 (meal prep)**: recipes, weekly plan (lunch & dinner × main & dessert), shopping list computed from the plan        | Accepted                                          | 2026-11-28 |
+| 22  | **Breakdance v1**: skill tree (levels 0–5, unlock at 3), practice log, device-only videos with side-by-side compare          | Accepted                                          | 2026-11-29 |
+| 23  | **Daily Learning v1**: 30 bundled Java lessons (experienced level), 3-question quizzes, Leitner spaced review, streak        | Accepted                                          | 2026-11-29 |
+| 24  | **Route-level code splitting**: each feature is a lazily loaded chunk; the main bundle is the app shell                      | Accepted                                          | 2026-11-29 |
+| 25  | **Home screen**: today's summary card per module; Home replaces the Settings tab (gear button); Goals stays separate         | Accepted                                          | 2026-11-29 |
+| 26  | **Cozy restyle**: light (cream/sage) + dark themes, per-device choice; pixel-art scenes; monospace headings; sidebar ≥ 900px | Accepted                                          | 2026-12-13 |
 
 ---
 
@@ -128,6 +129,19 @@ Lightweight architecture decision records. Status: `Proposed` → `Accepted` / `
 - **Each module writes its own card.** A module's `today.ts` exports a pure `summarise…Today()` and a `use…Today()` live hook returning a `TodaySummary` (`core/lib/today.ts`). Home only lays out the cards, so wording and logic stay with the module that owns the data.
 - **`@/features/<name>/today` is a second public entry**, allowed by the lint boundary rule. Exporting the hook from the module index would pull module data code into the app shell, because the router imports every index (measured: 383 KB → 521 KB). Through the separate entry it only lands in the Home chunk.
 - **No new tables and no schema change.** Seeding still happens in the module layouts; the dance card handles a tree that hasn't been opened yet.
+
+### 26. Cozy restyle: light + dark, pixel art, sidebar
+
+**Context:** you shared a reference design (a calm cream-and-sage dashboard with pixel-art pines and a small animal, typewriter headings, soft cards and a left sidebar) and asked for the app to look similar. Agreed scope: light and dark themes with a user choice, original pixel-art SVGs, a sidebar on wide screens with tabs kept on phones, and monospace for headings and labels only.
+
+**Decisions:**
+
+- **Two palettes, one shape.** `ui/theme.ts` has `lightTheme` (cream background, off-white cards, sage accent, muted module colours) and `darkTheme` (the previous palette). Components read tokens only, so they work in both. New tokens: `sidebar`, `codeBg`/`codeText`, `onGradient`, `art` (pixel-art colours) and `font.display`.
+- **Appearance is per device, in localStorage** (`core/lib/appearance.ts`), not in the settings table. It has to be known before the first paint (no flash), a dark phone and a light PC are both reasonable, and reading it in the shell would otherwise pull the database into the main bundle (measured: 384 KB → 556 KB). Options: Auto (follows the device, the default), Light, Dark. It isn't part of the JSON export.
+- **Original pixel art, drawn in code** (`ui/art`): sprites are character grids (pine, a rabbit mascot in a scarf, a flower) recoloured from `theme.art`, so the same scene is daytime in light and a starry night in dark. The scene widens rather than zooms on large screens. No image files, nothing copied from the reference.
+- **Monospace (`font.display`) for titles, section headers, card headers, numbers and navigation labels**; body text keeps the system font for readability.
+- **Sidebar from 900 px** (Phase 9 item brought forward): navigation including Settings, the mascot and a small scene; the tab bar hides. Layout differences live in CSS variables (`--sidebar-width`, `--bottom-inset`), so fixed bars (rest timer, update banner) and `bottomInset` adapt without JavaScript. Home's cards form a two-column grid there.
+- **Known limit, to check on the iPhone:** the status bar style stays `black-translucent` (white text). In the light theme the clock and battery may be hard to read on the cream background; iOS reads this setting once at launch, so it can't follow the theme.
 
 ### 2, 5–7, 10, 12, 13
 
