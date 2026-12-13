@@ -30,6 +30,16 @@ The app is a static site hosted free on **Cloudflare** (Workers static assets), 
 2. Tap **Share** → **Add to Home Screen** → **Add**.
 3. Open the app from the Home Screen. Use it from there, not from Safari: the Home Screen app keeps its own storage.
 
+### Reinstalling (e.g. to get a new app icon)
+
+iOS keeps the Home Screen icon from the day the app was added. Deleting the app also deletes its data, so:
+
+1. In the app: Settings → **Export data** → _Save to Files_.
+2. Delete the app from the Home Screen, then add it again from Safari (steps above).
+3. In the new app: Settings → **Import data** → pick the export.
+
+Everything comes back except practice video files, which you add again from your camera roll. Settings → Appearance and Reminders are per device, so set them again.
+
 ## Install on Windows
 
 Open the URL in **Edge** or **Chrome** → the install icon in the address bar (or _⋯ → Apps → Install_).

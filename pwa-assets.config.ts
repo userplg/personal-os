@@ -1,7 +1,8 @@
 import { defineConfig, minimal2023Preset } from '@vite-pwa/assets-generator/config';
 
-// The logo already has a full-bleed background, so icons use no extra padding
-// (iOS rounds the corners itself). The rings sit inside the maskable safe zone.
+// The logo (drawn by scripts/generate-logo.ts) is a full-bleed night scene, so the
+// icons use no extra padding (iOS rounds the corners itself). The rabbit sits inside
+// the maskable safe zone; Android may crop the outer edges of the pines.
 export default defineConfig({
   headLinkOptions: { preset: '2023' },
   preset: {

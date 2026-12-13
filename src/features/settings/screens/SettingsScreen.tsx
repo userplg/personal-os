@@ -1,7 +1,15 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useTheme } from 'styled-components';
 import { db } from '@/core/db';
-import { buildExport, saveExport } from '@/core/export';
+import {
+  buildExport,
+  countRecords,
+  ImportError,
+  importData,
+  parseExport,
+  readFileText,
+  saveExport,
+} from '@/core/export';
 import { setAppearance, useAppearance, type Appearance } from '@/core/lib/appearance';
 import { formatBytes } from '@/core/lib/format';
 import { isMonitoringEnabled, reportError } from '@/core/monitoring';
@@ -13,6 +21,7 @@ import {
   DatabaseIcon,
   ExportIcon,
   IconBadge,
+  ImportIcon,
   ListRow,
   ListSection,
   ScaleIcon,
@@ -47,6 +56,16 @@ const APPEARANCE_OPTIONS: SegmentOption<Appearance>[] = [
 
 type ExportState = 'idle' | 'working' | 'done' | 'failed';
 
+const exportDate = new Intl.DateTimeFormat('en-GB', {
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+  hour: '2-digit',
+  minute: '2-digit',
+});
+
+const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? '' : 's'}`;
+
 export function SettingsScreen() {
   const theme = useTheme();
   const settings = useSettings();
@@ -54,9 +73,48 @@ export function SettingsScreen() {
   const updateSetting = useUpdateSetting();
   const { status: storage, refresh: refreshStorage } = useStorageStatus();
   const [exportState, setExportState] = useState<ExportState>('idle');
+  const [importing, setImporting] = useState(false);
+  const [importMessage, setImportMessage] = useState<string | null>(null);
+  const fileInput = useRef<HTMLInputElement>(null);
   const installed = isInstalledApp();
 
+  async function handleImport(file: File) {
+    setImporting(true);
+    setImportMessage(null);
+    setExportState('idle');
+    try {
+      const data = parseExport(await readFileText(file), db.verno);
+      const when = Number.isNaN(Date.parse(data.exportedAt))
+        ? 'an unknown date'
+        : exportDate.format(new Date(data.exportedAt));
+      const confirmed = window.confirm(
+        `Import ${plural(countRecords(data), 'record')} from the export of ${when}?\n\n` +
+          'Nothing in the app is deleted. Where both have the same record, the more recently edited copy is kept.',
+      );
+      if (!confirmed) return;
+      const summary = await importData(db, data);
+      setImportMessage(
+        `Imported: ${summary.added} added, ${summary.updated} updated, ${summary.kept} already up to date.` +
+          (summary.unknownTables.length > 0
+            ? ' Some data from a newer version of the app was skipped.'
+            : '') +
+          " Practice videos aren't in exports: add them again from your camera roll.",
+      );
+      refreshStorage();
+    } catch (error) {
+      if (error instanceof ImportError) setImportMessage(error.message);
+      else {
+        reportError(error);
+        setImportMessage('Import failed. Nothing was changed.');
+      }
+    } finally {
+      setImporting(false);
+      if (fileInput.current) fileInput.current.value = '';
+    }
+  }
+
   async function handleExport() {
+    setImportMessage(null);
     setExportState('working');
     try {
       const data = await buildExport(db, __APP_VERSION__);
@@ -69,12 +127,13 @@ export function SettingsScreen() {
     }
   }
 
-  const exportFooter =
-    exportState === 'done'
+  const dataFooter =
+    importMessage ??
+    (exportState === 'done'
       ? 'Export ready. Keep it somewhere safe, such as iCloud Drive.'
       : exportState === 'failed'
         ? 'Export failed. Please try again.'
-        : 'Saves all your data as a JSON file. On iPhone, choose "Save to Files" to keep a copy in iCloud Drive.';
+        : 'Export saves all your data as a JSON file. On iPhone, choose "Save to Files" to keep a copy in iCloud Drive. Import adds a saved export back (nothing is deleted).');
 
   const badge = (icon: React.ReactNode, color: string, background: string) => (
     <IconBadge $color={color} $background={background}>
@@ -141,7 +200,7 @@ export function SettingsScreen() {
         />
       </ListSection>
 
-      <ListSection header="Data" footer={exportFooter}>
+      <ListSection header="Data" footer={dataFooter}>
         <ListRow
           leading={badge(
             <DatabaseIcon size={18} />,
@@ -167,7 +226,26 @@ export function SettingsScreen() {
           label={exportState === 'working' ? 'Exporting…' : 'Export data'}
           tone="accent"
           onClick={() => void handleExport()}
-          disabled={exportState === 'working'}
+          disabled={exportState === 'working' || importing}
+        />
+        <ListRow
+          leading={badge(<ImportIcon size={18} />, theme.colors.accent, theme.colors.accentSoft)}
+          label={importing ? 'Importing…' : 'Import data'}
+          tone="accent"
+          onClick={() => fileInput.current?.click()}
+          disabled={importing || exportState === 'working'}
+        />
+        <input
+          ref={fileInput}
+          type="file"
+          accept="application/json,.json"
+          hidden
+          aria-hidden="true"
+          tabIndex={-1}
+          onChange={(event) => {
+            const file = event.target.files?.[0];
+            if (file) void handleImport(file);
+          }}
         />
       </ListSection>
 

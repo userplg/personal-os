@@ -31,6 +31,7 @@ Lightweight architecture decision records. Status: `Proposed` → `Accepted` / `
 | 25  | **Home screen**: today's summary card per module; Home replaces the Settings tab (gear button); Goals stays separate         | Accepted                                          | 2026-11-29 |
 | 26  | **Cozy restyle**: light (cream/sage) + dark themes, per-device choice; pixel-art scenes; monospace headings; sidebar ≥ 900px | Accepted                                          | 2026-12-13 |
 | 27  | **Hosting via Cloudflare Workers static assets**, with `wrangler.jsonc` in the repo                                          | Accepted                                          | 2026-12-13 |
+| 29  | **Import data**: merge an export back in, the newer edit wins, nothing deleted                                               | Accepted                                          | 2026-12-13 |
 
 ---
 
@@ -143,6 +144,7 @@ Lightweight architecture decision records. Status: `Proposed` → `Accepted` / `
 - **Monospace (`font.display`) for titles, section headers, card headers, numbers and navigation labels**; body text keeps the system font for readability.
 - **Sidebar from 900 px** (Phase 9 item brought forward): navigation including Settings, the mascot and a small scene; the tab bar hides. Layout differences live in CSS variables (`--sidebar-width`, `--bottom-inset`), so fixed bars (rest timer, update banner) and `bottomInset` adapt without JavaScript. Home's cards form a two-column grid there.
 - **After testing on the iPhone (same day):** the tab bar was briefly docked full-width, then went back to a floating pill (your preference) that now dips into the home-indicator zone and hovers just above the indicator line, instead of 12px above the whole zone; top-level screens no longer show a compact title bar when scrolled: the large title scrolls away and only a thin frosted strip stays behind the status bar; side margins, card padding and line height were loosened.
+- **App icon (same day):** the purple ring logo is replaced by a pixel-art night scene in the dark palette: the rabbit between two pines under the moon. It is drawn by `scripts/generate-logo.ts` from the app's own sprites, so the icon and the in-app art stay identical. The night version was your choice over a cream one: iOS doesn't switch a web app's icon with the theme.
 - **Known limit, to check on the iPhone:** the status bar style stays `black-translucent` (white text). In the light theme the clock and battery may be hard to read on the cream background; iOS reads this setting once at launch, so it can't follow the theme.
 
 ### 27. Hosting: Cloudflare Workers static assets
@@ -150,6 +152,22 @@ Lightweight architecture decision records. Status: `Proposed` → `Accepted` / `
 **Context:** Cloudflare's dashboard now creates new projects as Workers rather than Pages. Production deploys of `main` worked, but every pull-request branch build failed (the "Workers Builds" check), because the branch command (`wrangler preview`) needs a config file with a `previews` block, while the production command works the settings out by itself.
 
 **Decision:** keep the Worker project and commit a `wrangler.jsonc`: no Worker code, `assets.directory` = `./dist`, `not_found_handling` = `single-page-application` (deep links serve `index.html`), and an empty `previews` block. Both commands read it, so production and previews are built the same way, and the setup lives in the repo instead of only in the dashboard. `public/_headers` still applies. See [deployment.md](deployment.md).
+
+### 29. Import data (merge)
+
+**Context:** iOS keeps a web app's Home Screen icon from the day it was added, so getting the new icon means deleting and re-adding the app. That also deletes its data. Export existed, but there was no way back in. It's also the only recovery path until sync (phase 2).
+
+**Decision:**
+
+- **What it does:** Settings → Data → **Import data** reads a file made by Export data and **merges** it.
+  - Records are matched by primary key; the more recently edited copy (`updatedAt`) wins.
+  - A local record never edited since it was created gives way to the file. Otherwise a fresh install's starter exercises and dance moves, re-created "just now", would beat your edited copies.
+  - Nothing is deleted. Soft deletes (`deletedAt`) travel like any other edit.
+  - It runs in one transaction (all or nothing), asks for confirmation first with the record count and export date, and running it twice changes nothing.
+- **Checks:** files from a newer app or schema version are refused. Older ones are accepted, because every schema version so far only added tables.
+- **Videos:** practice video files (`mediaFiles`) aren't in exports or imports. Their entries come back, and the video screen says the file isn't on this phone.
+
+**Consequences:** a reinstall is now safe: export → delete the app → add it again → import. If a future schema version reshapes records with `upgrade()`, import must apply the same change to older files (noted in `core/export/importData.ts`).
 
 ### 2, 5–7, 10, 12, 13
 
