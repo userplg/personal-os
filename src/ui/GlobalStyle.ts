@@ -10,8 +10,10 @@ export const GlobalStyle = createGlobalStyle`
 
     :root {
       color-scheme: ${theme.mode};
-      /* The docked tab bar on phones; the sidebar on wide screens. */
-      --bottom-inset: calc(${theme.layout.tabBarHeight} + ${theme.layout.safeBottom});
+      /* The floating tab bar on phones; the sidebar on wide screens. */
+      --bottom-inset: calc(
+        ${theme.layout.tabBarHeight} + ${theme.layout.tabBarBottom} + ${theme.layout.tabBarGap}
+      );
       --sidebar-width: 0px;
     }
 

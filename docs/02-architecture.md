@@ -122,7 +122,7 @@ All reminders are sent by a Cloudflare Worker on a cron schedule via Web Push (V
 
 ## 7. UI & iOS polish
 
-- System font stack (`-apple-system` → SF Pro on iPhone), light and dark palettes from `src/ui/theme.ts` (chosen per device), monospace display font for titles, pixel-art scenes, a frosted tab bar docked to the bottom on phones and a sidebar on wide screens.
+- System font stack (`-apple-system` → SF Pro on iPhone), light and dark palettes from `src/ui/theme.ts` (chosen per device), monospace display font for titles, pixel-art scenes, a frosted floating tab bar on phones and a sidebar on wide screens.
 - Large-title screens, grouped inset lists, translucent bottom tab bar with `backdrop-filter`, safe-area insets (`env(safe-area-inset-*)`), `100dvh` layouts.
 - No text-selection/tap-highlight artefacts, no rubber-band scrolling of the whole page, 16px+ inputs (prevents iOS zoom).
 - Responsive: bottom tab bar on phones, sidebar on wide screens (later).
