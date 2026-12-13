@@ -192,7 +192,7 @@ sequenceDiagram
     M->>M: initMonitoring() (Sentry, only if a DSN is set)
     M->>M: requestPersistentStorage()
     M->>A: render <App/>
-    A->>A: ThemeProvider + GlobalStyle (dark theme)
+    A->>A: ThemeProvider + GlobalStyle (light or dark, from the device Appearance choice)
     A->>A: UpdatePrompt registers the service worker
     A->>R: RouterProvider
     R->>R: "/" is the Home route
@@ -969,7 +969,7 @@ flowchart LR
 
 - The app-level router is [`src/app/router.tsx`](../src/app/router.tsx). Each feature exports its own route object (`homeRoutes`, `gymRoutes`, `foodRoutes`, `breakdanceRoutes`, `learningRoutes`, `settingsRoutes`) from its `index.tsx`, and the app mounts it.
 - **Each feature is its own code chunk.** Routes don't import screens directly: they use `lazy: screen('GymHomeScreen')`, where `screen = lazyScreens(() => import('./screens'))` ([`core/lib/lazyRoute.ts`](../src/core/lib/lazyRoute.ts)) and `screens/index.ts` re-exports every screen of the feature. One dynamic import per feature means one chunk per feature, fetched the first time any of its routes opens.
-- The main bundle holds only the app shell (router, tab bar, theme, `ui/`, `core/`). The service worker precaches every chunk, so after install nothing waits on the network. While the first chunk loads on app start, the root route's `HydrateFallback` (`app/RouteLoading.tsx`) shows a blank dark screen.
+- The main bundle holds only the app shell (router, tab bar, theme, `ui/`, `core/`). The service worker precaches every chunk, so after install nothing waits on the network. While the first chunk loads on app start, the root route's `HydrateFallback` (`app/RouteLoading.tsx`) shows a blank screen in the page colour.
 - Tabs: Home, Gym, Food, Dance, Learn. Settings is not a tab; it opens from the gear button on Home, and its back button returns there.
 - `chunkSizeWarningLimit` in `vite.config.ts` is 500 KB: a build warning means something large slipped into the shell.
 - Screens guard themselves: e.g. `WorkoutLogScreen` redirects to the summary if the workout is already finished, and to `/gym` if it doesn't exist.
@@ -1004,7 +1004,8 @@ flowchart LR
   ```
 
 - **Styling props start with `$`** (transient props), e.g. `<Row $completed={done}>`, so they never reach the HTML.
-- **Dark theme only.** Never hard-code a colour in a component; add it to `theme.ts`.
+- **Two themes.** Never hard-code a colour in a component; add the token to both `lightTheme` and `darkTheme` in `theme.ts`.
+- **Wide screens** (≥ 900 px) get the sidebar instead of the tab bar. Use `var(--sidebar-width)` for anything `position: fixed`, and `Screen wide` for grids.
 - **Reuse before you build:** most screens are just `Screen` + `ListSection` + `ListRow` + `StatGrid`.
 - **Exported styled pieces go in a `.ts` / `.styles.ts` file** (e.g. `IconBadge.ts`, `shared.styles.ts`). `.tsx` files export only React components, or React Fast Refresh (instant reload) stops working.
 - **iOS details:** respect the safe areas (`theme.layout.safeTop` etc.), keep inputs at 16px or more (otherwise iOS zooms in), and use `bottomInset` so content isn't hidden behind the floating tab bar.

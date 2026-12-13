@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import styled, { css } from 'styled-components';
+import { Mascot } from './art/PixelArt';
 
 interface EmptyStateProps {
   icon?: ReactNode;
@@ -11,7 +12,13 @@ interface EmptyStateProps {
 export function EmptyState({ icon, title, message, action }: EmptyStateProps) {
   return (
     <Wrapper>
-      {icon && <Icon>{icon}</Icon>}
+      {icon ? (
+        <Icon>{icon}</Icon>
+      ) : (
+        <MascotWrap>
+          <Mascot size={56} />
+        </MascotWrap>
+      )}
       <Title>{title}</Title>
       {message && <Message>{message}</Message>}
       {action && <Action>{action}</Action>}
@@ -41,6 +48,10 @@ const Icon = styled.div`
     background: ${theme.colors.surface};
     color: ${theme.colors.accent};
   `}
+`;
+
+const MascotWrap = styled.div`
+  margin-bottom: ${({ theme }) => theme.space[4]};
 `;
 
 const Title = styled.h2`

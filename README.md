@@ -19,7 +19,7 @@ npm run check    # typecheck + lint + tests + build (what CI runs)
 ```mermaid
 flowchart LR
     app["src/app<br/>router + tab bar"] --> features["src/features<br/>gym, food, breakdance, learning, settings…"]
-    features --> ui["src/ui<br/>dark theme + components"]
+    features --> ui["src/ui<br/>light/dark themes + components"]
     features --> core["src/core<br/>database, settings, activity log"]
     core --> idb[("IndexedDB<br/>on the device")]
 ```
@@ -28,7 +28,7 @@ Each code area has its own README: [`src/core`](src/core/README.md) · [`src/ui`
 
 ## Stack
 
-Vite · React · TypeScript (strict) · React Router · **Dexie** (IndexedDB) · Zod · **styled-components** (dark theme) · vite-plugin-pwa · Vitest + Testing Library · Sentry (optional) · GitHub Actions · Cloudflare Pages. Later: Cloudflare Worker + D1 for sync and reminders.
+Vite · React · TypeScript (strict) · React Router · **Dexie** (IndexedDB) · Zod · **styled-components** (light + dark themes) · vite-plugin-pwa · Vitest + Testing Library · Sentry (optional) · GitHub Actions · Cloudflare Pages. Later: Cloudflare Worker + D1 for sync and reminders.
 
 ## Project documentation
 

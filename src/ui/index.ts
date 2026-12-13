@@ -1,3 +1,4 @@
+export { Mascot, Pine, Scene } from './art/PixelArt';
 export { Button } from './Button';
 export { EmptyState } from './EmptyState';
 export { SearchField, SelectRow, TextAreaField, TextFieldRow } from './Fields';
@@ -27,6 +28,7 @@ export {
   PlayIcon,
   PlusIcon,
   ScaleIcon,
+  SunIcon,
   SearchIcon,
   TrophyIcon,
   UtensilsIcon,
@@ -38,10 +40,11 @@ export { ListRow, ListSection } from './List';
 export { NavButton, Screen } from './Screen';
 export { SegmentedControl } from './SegmentedControl';
 export type { SegmentOption } from './SegmentedControl';
+export { Sidebar } from './Sidebar';
 export { StatGrid } from './StatGrid';
 export { Stepper } from './Stepper';
 export type { Stat } from './StatGrid';
 export { TabBar } from './TabBar';
 export type { TabItem } from './TabBar';
-export { bottomInset, theme } from './theme';
-export type { AppTheme } from './theme';
+export { bottomInset, darkTheme, lightTheme, theme } from './theme';
+export type { AppTheme, ThemeMode } from './theme';

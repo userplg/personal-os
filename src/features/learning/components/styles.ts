@@ -8,7 +8,8 @@ export const CodeBlock = styled.pre`
     padding: ${theme.space[3]} ${theme.space[4]};
     border: 0.5px solid ${theme.colors.border};
     border-radius: ${theme.radii.md};
-    background: #0f0f16;
+    background: ${theme.colors.codeBg};
+    color: ${theme.colors.codeText};
     font-family: ${theme.font.mono};
     font-size: 0.78rem;
     line-height: 1.55;

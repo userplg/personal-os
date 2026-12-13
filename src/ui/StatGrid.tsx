@@ -56,6 +56,7 @@ const Tile = styled.div<{ $highlight?: boolean }>`
 
 const Value = styled.dd`
   ${({ theme }) => css`
+    font-family: ${theme.font.display};
     margin: ${theme.space[1]} 0 0;
     font-size: ${theme.font.title1};
     font-weight: 800;

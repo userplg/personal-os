@@ -167,6 +167,7 @@ const Result = styled.div`
 
 const Score = styled.p`
   ${({ theme }) => css`
+    font-family: ${theme.font.display};
     && {
       margin: 0;
       font-size: 3.4rem;

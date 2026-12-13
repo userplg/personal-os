@@ -16,7 +16,7 @@
 | Local database    | **Dexie** (IndexedDB) + `dexie-react-hooks` live queries                                                      | Proven on iOS Safari, reactive queries, versioned schema migrations       |
 | Validation        | **Zod**                                                                                                       | Validate settings, imports and (later) sync payloads                      |
 | UI state          | React state/context; **Zustand only if needed**                                                               | Avoid dependencies until they earn their place                            |
-| Styling           | **styled-components** with a typed theme (`src/ui/theme.ts`), dark only                                       | Requested; one source of design tokens, typed, co-located with components |
+| Styling           | **styled-components** with a typed theme (`src/ui/theme.ts`), light + dark                                    | Requested; one source of design tokens, typed, co-located with components |
 | Offline / install | **vite-plugin-pwa** (Workbox service worker + web manifest)                                                   | Precaches the app shell so it opens with no signal                        |
 | Testing           | **Vitest** + Testing Library + `fake-indexeddb`                                                               | Same config as Vite; DB code testable in Node                             |
 | Lint/format       | ESLint (typescript-eslint, react-hooks, import boundaries) + Prettier                                         | Consistency, enforced module boundaries                                   |
@@ -122,7 +122,7 @@ All reminders are sent by a Cloudflare Worker on a cron schedule via Web Push (V
 
 ## 7. UI & iOS polish
 
-- System font stack (`-apple-system` → SF Pro on iPhone), dark-only palette from `src/ui/theme.ts`, frosted floating tab bar and navigation bar.
+- System font stack (`-apple-system` → SF Pro on iPhone), light and dark palettes from `src/ui/theme.ts` (chosen per device), monospace display font for titles, pixel-art scenes, frosted floating tab bar on phones and a sidebar on wide screens.
 - Large-title screens, grouped inset lists, translucent bottom tab bar with `backdrop-filter`, safe-area insets (`env(safe-area-inset-*)`), `100dvh` layouts.
 - No text-selection/tap-highlight artefacts, no rubber-band scrolling of the whole page, 16px+ inputs (prevents iOS zoom).
 - Responsive: bottom tab bar on phones, sidebar on wide screens (later).
