@@ -19,7 +19,7 @@ const Card = styled.div`
 
 | Component                                  | Use it for                                                                                |
 | ------------------------------------------ | ----------------------------------------------------------------------------------------- |
-| `Screen`                                   | Every screen: large or compact title, back button, nav-bar actions, safe-area padding     |
+| `Screen`                                   | Every screen: large title that scrolls away, or a pinned compact bar with back button     |
 | `NavButton`                                | Buttons in the nav bar (`bold` = filled pill, e.g. Finish, Save)                          |
 | `ListSection` + `ListRow`                  | Grouped rows like iOS Settings; rows can link (`to`), act (`onClick`) or hold a `control` |
 | `IconBadge`                                | Coloured icon square at the start of a row                                                |
@@ -28,7 +28,7 @@ const Card = styled.div`
 | `StatGrid`                                 | Headline numbers in tiles (`highlight` for gold)                                          |
 | `TextFieldRow`, `SelectRow`, `SearchField` | Form inputs                                                                               |
 | `EmptyState`                               | "Nothing here yet" screens                                                                |
-| `TabBar`                                   | The floating tab bar on phones (hidden from the wide breakpoint)                          |
+| `TabBar`                                   | The tab bar docked to the bottom on phones (hidden from the wide breakpoint)              |
 | `Sidebar`                                  | Navigation on wide screens (hidden below the breakpoint)                                  |
 | `Scene`, `Mascot`, `Pine` (`art/`)         | Original pixel art, recoloured by the theme; `Scene` is the landscape banner              |
 | `GlobalStyle`                              | Page-wide reset and base styles (used once, in `App.tsx`)                                 |

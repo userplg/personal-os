@@ -45,8 +45,7 @@ const shared = {
   },
   blur: 'saturate(180%) blur(24px)',
   layout: {
-    tabBarHeight: '64px',
-    tabBarGap: '12px',
+    tabBarHeight: '56px',
     rowMinHeight: '48px',
     contentMaxWidth: '720px',
     /** Home's card grid on wide screens. */

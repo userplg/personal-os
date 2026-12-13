@@ -10,7 +10,7 @@ export interface TabItem {
   end?: boolean;
 }
 
-/** A floating, frosted tab bar. */
+/** A frosted tab bar docked to the bottom edge, like a native iOS tab bar. */
 export function TabBar({ items }: { items: readonly TabItem[] }) {
   return (
     <Bar aria-label="Main">
@@ -27,20 +27,15 @@ export function TabBar({ items }: { items: readonly TabItem[] }) {
 const Bar = styled.nav`
   ${({ theme }) => css`
     position: fixed;
-    right: calc(${theme.layout.tabBarGap} + ${theme.layout.safeRight});
-    bottom: calc(${theme.layout.tabBarGap} + ${theme.layout.safeBottom});
-    left: calc(${theme.layout.tabBarGap} + ${theme.layout.safeLeft});
+    right: 0;
+    bottom: 0;
+    left: 0;
     z-index: 20;
     display: flex;
-    gap: ${theme.space[1]};
-    max-width: 420px;
-    height: ${theme.layout.tabBarHeight};
-    margin: 0 auto;
-    padding: 6px;
-    border: 0.5px solid ${theme.colors.border};
-    border-radius: ${theme.radii.full};
+    height: calc(${theme.layout.tabBarHeight} + ${theme.layout.safeBottom});
+    padding: 0 ${theme.layout.safeRight} ${theme.layout.safeBottom} ${theme.layout.safeLeft};
+    border-top: 0.5px solid ${theme.colors.separator};
     background: ${theme.colors.glass};
-    box-shadow: ${theme.shadows.floating};
     -webkit-backdrop-filter: ${theme.blur};
     backdrop-filter: ${theme.blur};
 
@@ -59,7 +54,6 @@ const Tab = styled(NavLink)`
     align-items: center;
     justify-content: center;
     gap: 2px;
-    border-radius: ${theme.radii.full};
     color: ${theme.colors.textSecondary};
     font-size: ${theme.font.tab};
     font-weight: 600;
@@ -69,8 +63,7 @@ const Tab = styled(NavLink)`
       color ${theme.motion.medium} ${theme.motion.ease};
 
     &[aria-current='page'] {
-      background: ${theme.colors.fillStrong};
-      color: ${theme.colors.text};
+      color: ${theme.colors.accent};
     }
 
     &:active {

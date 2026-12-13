@@ -1,5 +1,5 @@
 import { Outlet } from 'react-router';
-import styled from 'styled-components';
+import styled, { css } from 'styled-components';
 import {
   CodeIcon,
   DanceIcon,
@@ -47,6 +47,7 @@ export function TabLayout() {
         footer={<Scene height={104} />}
       />
       <TabBar items={TABS} />
+      <StatusBarShade aria-hidden="true" />
     </>
   );
 }
@@ -54,4 +55,22 @@ export function TabLayout() {
 /** Leaves room for the sidebar when it shows (the variable is 0 on phones). */
 const Main = styled.div`
   padding-left: var(--sidebar-width);
+`;
+
+/**
+ * A strip behind the iPhone status bar (clock, battery). Top-level screens let
+ * their title scroll away, so content would otherwise run under the clock.
+ * Zero height where there is no notch or status bar overlap.
+ */
+const StatusBarShade = styled.div`
+  ${({ theme }) => css`
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 15;
+    height: ${theme.layout.safeTop};
+    background: ${theme.colors.glass};
+    -webkit-backdrop-filter: ${theme.blur};
+    backdrop-filter: ${theme.blur};
+    pointer-events: none;
+  `}
 `;

@@ -92,7 +92,7 @@ const Banner = styled(Scene)`
 const Cards = styled.div`
   ${({ theme }) => css`
     display: grid;
-    gap: ${theme.space[3]};
+    gap: ${theme.space[4]};
 
     @media (min-width: ${theme.layout.wideBreakpoint}) {
       grid-template-columns: repeat(2, minmax(0, 1fr));

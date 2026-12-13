@@ -10,10 +10,8 @@ export const GlobalStyle = createGlobalStyle`
 
     :root {
       color-scheme: ${theme.mode};
-      /* The floating tab bar on phones; the sidebar on wide screens. */
-      --bottom-inset: calc(
-        ${theme.layout.tabBarHeight} + ${theme.layout.tabBarGap} * 2 + ${theme.layout.safeBottom}
-      );
+      /* The docked tab bar on phones; the sidebar on wide screens. */
+      --bottom-inset: calc(${theme.layout.tabBarHeight} + ${theme.layout.safeBottom});
       --sidebar-width: 0px;
     }
 
@@ -45,7 +43,7 @@ export const GlobalStyle = createGlobalStyle`
       background: ${theme.colors.bg};
       color: ${theme.colors.text};
       font-size: ${theme.font.body};
-      line-height: 1.3;
+      line-height: 1.4;
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
       -webkit-tap-highlight-color: transparent;

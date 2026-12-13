@@ -50,7 +50,7 @@ export function TodayCard({ module, icon, color, soft, summary }: TodayCardProps
 const Card = styled(Link)<{ $color: string; $live: boolean }>`
   ${({ theme, $color, $live }) => css`
     display: block;
-    padding: ${theme.space[4]};
+    padding: ${theme.space[5]};
     border: 0.5px solid ${$live ? $color : theme.colors.border};
     border-radius: ${theme.radii.lg};
     background: ${theme.colors.surface};
