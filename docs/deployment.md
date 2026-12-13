@@ -6,7 +6,7 @@ The app is a static site hosted free on **Cloudflare** (Workers static assets), 
 
 - [`wrangler.jsonc`](../wrangler.jsonc) in the repo root tells Cloudflare what to serve: the built `dist/` folder, with unknown paths (deep links) answered by `index.html`. The `name` must match the project name in the dashboard (`personal-os`).
 - Cloudflare applies the headers in `public/_headers` (security policy, no caching for the service worker and `index.html`, long caching for hashed assets).
-- Cloudflare's commands: production (`main`) runs `npx wrangler deploy`; other branches run `npx wrangler versions upload`, which produces a preview URL. Both read `wrangler.jsonc`. Without that file, branch builds fail: only the production command can work the settings out on its own (decision #27).
+- Cloudflare's commands: production (`main`) runs `npx wrangler deploy`; other branches run `npx wrangler preview`, which produces a preview URL. Both read `wrangler.jsonc`; the preview command fails unless the file has a `previews` block (it can be empty) (decision #27).
 
 ## One-time setup (you do this; it needs your accounts)
 
@@ -17,7 +17,7 @@ The app is a static site hosted free on **Cloudflare** (Workers static assets), 
    - Project name: `personal-os` (must match `name` in `wrangler.jsonc`)
    - Build command: `npm run build`
    - Deploy command: `npx wrangler deploy` (default)
-   - Non-production branch deploy command: `npx wrangler versions upload` (default)
+   - Non-production branch deploy command: `npx wrangler preview` (default; needs the `previews` block in `wrangler.jsonc`)
    - Environment variable: `NODE_VERSION` = `24`
    - Optional: `VITE_SENTRY_DSN` = your Sentry DSN
 5. Deploy. You get a URL like `https://personal-os.<your-subdomain>.workers.dev`.

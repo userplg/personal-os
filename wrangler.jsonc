@@ -9,4 +9,6 @@
     // Unknown paths (deep links such as /gym/exercises) serve index.html.
     "not_found_handling": "single-page-application",
   },
+  // Branch builds run `npx wrangler preview`, which needs this block (it can be empty).
+  "previews": {},
 }

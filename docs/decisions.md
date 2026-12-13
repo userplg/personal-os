@@ -147,9 +147,9 @@ Lightweight architecture decision records. Status: `Proposed` → `Accepted` / `
 
 ### 27. Hosting: Cloudflare Workers static assets
 
-**Context:** Cloudflare's dashboard now creates new projects as Workers rather than Pages. Production deploys of `main` worked, but every pull-request branch build failed (the "Workers Builds" check), because the branch command (`wrangler versions upload`) has no settings to go on, while the production command works them out by itself.
+**Context:** Cloudflare's dashboard now creates new projects as Workers rather than Pages. Production deploys of `main` worked, but every pull-request branch build failed (the "Workers Builds" check), because the branch command (`wrangler preview`) needs a config file with a `previews` block, while the production command works the settings out by itself.
 
-**Decision:** keep the Worker project and commit a `wrangler.jsonc`: no Worker code, `assets.directory` = `./dist`, `not_found_handling` = `single-page-application` (deep links serve `index.html`). Both commands read it, so production and previews are built the same way, and the setup lives in the repo instead of only in the dashboard. `public/_headers` still applies. See [deployment.md](deployment.md).
+**Decision:** keep the Worker project and commit a `wrangler.jsonc`: no Worker code, `assets.directory` = `./dist`, `not_found_handling` = `single-page-application` (deep links serve `index.html`), and an empty `previews` block. Both commands read it, so production and previews are built the same way, and the setup lives in the repo instead of only in the dashboard. `public/_headers` still applies. See [deployment.md](deployment.md).
 
 ### 2, 5–7, 10, 12, 13
 
