@@ -45,7 +45,15 @@ const shared = {
   },
   blur: 'saturate(180%) blur(24px)',
   layout: {
-    tabBarHeight: '56px',
+    tabBarHeight: '62px',
+    /** Space between the floating tab bar and the screen's sides. */
+    tabBarGap: '12px',
+    /**
+     * Distance from the bottom edge to the floating tab bar. On iPhones with a
+     * home indicator (safeBottom ≈ 34px) the bar dips into that zone and hovers
+     * just above the indicator line; elsewhere it keeps a 12px gap.
+     */
+    tabBarBottom: 'max(12px, calc(env(safe-area-inset-bottom, 0px) - 12px))',
     rowMinHeight: '48px',
     contentMaxWidth: '720px',
     /** Home's card grid on wide screens. */

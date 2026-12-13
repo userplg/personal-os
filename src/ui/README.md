@@ -28,7 +28,7 @@ const Card = styled.div`
 | `StatGrid`                                 | Headline numbers in tiles (`highlight` for gold)                                          |
 | `TextFieldRow`, `SelectRow`, `SearchField` | Form inputs                                                                               |
 | `EmptyState`                               | "Nothing here yet" screens                                                                |
-| `TabBar`                                   | The tab bar docked to the bottom on phones (hidden from the wide breakpoint)              |
+| `TabBar`                                   | The floating tab bar on phones (hidden from the wide breakpoint)                          |
 | `Sidebar`                                  | Navigation on wide screens (hidden below the breakpoint)                                  |
 | `Scene`, `Mascot`, `Pine` (`art/`)         | Original pixel art, recoloured by the theme; `Scene` is the landscape banner              |
 | `GlobalStyle`                              | Page-wide reset and base styles (used once, in `App.tsx`)                                 |

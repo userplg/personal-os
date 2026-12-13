@@ -1008,7 +1008,7 @@ flowchart LR
 - **Wide screens** (≥ 900 px) get the sidebar instead of the tab bar. Use `var(--sidebar-width)` for anything `position: fixed`, and `Screen wide` for grids.
 - **Reuse before you build:** most screens are just `Screen` + `ListSection` + `ListRow` + `StatGrid`.
 - **Exported styled pieces go in a `.ts` / `.styles.ts` file** (e.g. `IconBadge.ts`, `shared.styles.ts`). `.tsx` files export only React components, or React Fast Refresh (instant reload) stops working.
-- **iOS details:** respect the safe areas (`theme.layout.safeTop` etc.), keep inputs at 16px or more (otherwise iOS zooms in), and use `bottomInset` so content isn't hidden behind the docked tab bar.
+- **iOS details:** respect the safe areas (`theme.layout.safeTop` etc.), keep inputs at 16px or more (otherwise iOS zooms in), and use `bottomInset` so content isn't hidden behind the floating tab bar.
 
 ## 17. Cross-module connection: the activity log
 
