@@ -19,6 +19,7 @@ export {
   ExportIcon,
   FlameIcon,
   GearIcon,
+  ImportIcon,
   HomeIcon,
   InfoIcon,
   LockIcon,

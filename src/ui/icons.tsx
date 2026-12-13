@@ -83,6 +83,14 @@ export function ExportIcon(props: IconProps) {
   );
 }
 
+export function ImportIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path d="M12 3v12M7.5 10.5 12 15l4.5-4.5M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5" />
+    </Svg>
+  );
+}
+
 export function InfoIcon(props: IconProps) {
   return (
     <Svg {...props}>

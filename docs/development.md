@@ -17,7 +17,8 @@
 | `npm run test` / `test:watch` | Run unit tests (Vitest)                                                 |
 | `npm run lint` / `format`     | ESLint / Prettier                                                       |
 | `npm run check`               | Everything CI runs: typecheck, lint, test, build                        |
-| `npm run icons`               | Regenerate app icons from `public/logo.svg`                             |
+| `npm run logo`                | Redraw `public/logo.svg` (the app icon) from the pixel-art sprites      |
+| `npm run icons`               | Regenerate app icons from `public/logo.svg` (run after `npm run logo`)  |
 
 ## Testing on the iPhone
 
