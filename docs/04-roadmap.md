@@ -9,7 +9,7 @@
 | **0** | **Foundations / POC**       | Installable, offline PWA shell on your iPhone and PC; local DB; settings; export                                                   |
 | **1** | **MVP — Gym Logger**        | You log every real workout in the app                                                                                              |
 | 2     | Accounts & Sync             | Login, sync via Cloudflare Worker + D1; data shared between iPhone and PC and backed up                                            |
-| 3     | Reminders                   | Web push: daily learning, grocery reminder, streak protection                                                                      |
+| 3     | Reminders                   | **Daily learning reminder built 2026-12-13 (brought forward, see docs/reminders.md).** Next: grocery reminder, streak protection   |
 | 4     | Tasks & Habits              | To-dos, recurring tasks, habits (recurrence and habits placement decided here, Q12)                                                |
 | 5     | Food                        | **v1 built 2026-11-28 (brought forward):** recipes → weekly plan → shopping list. Next: freezer, budget, macros                    |
 | 6     | Goals & Progress + **Home** | **Home built 2026-11-29 (brought forward):** today card per module, Settings behind a gear. Next: goals linked to module metrics   |

@@ -1,4 +1,4 @@
-# Cloudflare Pages response headers.
+# Cloudflare response headers (static files).
 /*
   Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://*.ingest.sentry.io https://*.ingest.de.sentry.io https://*.ingest.us.sentry.io; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
   X-Content-Type-Options: nosniff
@@ -7,6 +7,8 @@
 
 # The service worker and manifest must never be cached, or updates get stuck.
 /sw.js
+  Cache-Control: no-cache
+/push-handler.js
   Cache-Control: no-cache
 /manifest.webmanifest
   Cache-Control: no-cache

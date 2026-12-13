@@ -4,6 +4,7 @@ import styled, { css } from 'styled-components';
 import { db } from '@/core/db';
 import { toLocalDate } from '@/core/lib/dates';
 import { reportError } from '@/core/monitoring';
+import { syncLearningDone } from '@/core/reminders';
 import { Button, Screen } from '@/ui';
 import { LessonBody } from '../components/LessonBody';
 import { QuizRunner } from '../components/QuizRunner';
@@ -37,7 +38,9 @@ function Lesson({ topic, number, total }: { topic: Topic; number: number; total:
   }
 
   function finish(correct: number, count: number) {
-    completeLesson(db, { topicId: topic.id, correct, total: count }).catch(reportError);
+    completeLesson(db, { topicId: topic.id, correct, total: count })
+      .then(() => syncLearningDone()) // stops today's reminders
+      .catch(reportError);
     setPhase({ kind: 'done', correct, total: count });
     window.scrollTo({ top: 0 });
   }

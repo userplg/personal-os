@@ -5,6 +5,7 @@ The app is a static site hosted free on **Cloudflare** (Workers static assets), 
 ## How it is set up
 
 - [`wrangler.jsonc`](../wrangler.jsonc) in the repo root tells Cloudflare what to serve: the built `dist/` folder, with unknown paths (deep links) answered by `index.html`. The `name` must match the project name in the dashboard (`personal-os`).
+- The same Worker runs the reminder API (`/api/*`, code in `worker/`) and an hourly cron for the daily learning reminder. It needs a D1 database and two secrets: see [reminders.md](reminders.md).
 - Cloudflare applies the headers in `public/_headers` (security policy, no caching for the service worker and `index.html`, long caching for hashed assets).
 - Cloudflare's commands: production (`main`) runs `npx wrangler deploy`; other branches run `npx wrangler preview`, which produces a preview URL. Both read `wrangler.jsonc`; the preview command fails unless the file has a `previews` block (it can be empty) (decision #27).
 

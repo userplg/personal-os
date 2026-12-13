@@ -1,14 +1,32 @@
-// Cloudflare Workers static-assets config (see docs/deployment.md).
-// The app is a static site: no Worker code, just the built files in dist/.
+// Cloudflare Worker config (see docs/deployment.md and docs/reminders.md).
+// Cloudflare serves the built app (dist/) directly; only /api/* runs Worker code.
 {
   // Must match the project name in the Cloudflare dashboard.
   "name": "personal-os",
+  "main": "./worker/index.ts",
   "compatibility_date": "2026-12-01",
   "assets": {
     "directory": "./dist",
+    "binding": "ASSETS",
     // Unknown paths (deep links such as /gym/exercises) serve index.html.
     "not_found_handling": "single-page-application",
+    // The reminder API; everything else is a static file.
+    "run_worker_first": ["/api/*"],
   },
+  // The daily learning reminder: checked every hour; the Worker decides (UK time)
+  // whether one is due (9am, then every 2 hours to 9pm, until the lesson is done).
+  "triggers": {
+    "crons": ["0 * * * *"],
+  },
+  // Push subscriptions and the days the lesson was done. The ID isn't secret.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "personal-os",
+      "database_id": "564447a0-05d9-4af5-a5f6-86481b55566c",
+    },
+  ],
+  // Secrets, set in the dashboard (never in this file): VAPID_KEY, REMINDER_TOKEN.
   // Branch builds run `npx wrangler preview`, which needs this block (it can be empty).
   "previews": {},
 }

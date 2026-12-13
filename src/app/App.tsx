@@ -4,9 +4,11 @@ import { GlobalStyle } from '@/ui';
 import { router } from './router';
 import { UpdatePrompt } from './UpdatePrompt';
 import { useAppTheme } from './useAppTheme';
+import { useReminderSync } from './useReminderSync';
 
 export function App() {
   const theme = useAppTheme();
+  useReminderSync();
   return (
     <ThemeProvider theme={theme}>
       <GlobalStyle />
